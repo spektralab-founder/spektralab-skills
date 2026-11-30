@@ -1,0 +1,283 @@
+---
+name: spektralab-google-ads-free
+description: Google 廣告秒查（Spektralab 免費版）。輸入一個品牌，或兩個要比較的品牌，AI 自動到 Google 廣告資訊公開中心，查過去 12 個月每個月在台灣投了多少則 Google 廣告（搜尋、YouTube）、近 3 個月偏搜尋還是偏 YouTube、廣告是哪間公司在投，再抽最近在跑的幾則搜尋廣告看主打什麼，產出一份有圖表的短報告。只看廣告，不查官網和公司。全程不登入任何帳號、不用付費工具。使用者說「Google 廣告秒查」「XX 有沒有在投 Google 廣告」「XX 的 YouTube 廣告投多少」「XX 什麼時候開始投廣告」時使用。
+---
+
+# Google 廣告秒查
+
+版本：v3（2026-11-30）
+
+> **開場**：使用者叫出這支 skill 時如果還沒講品牌，你的第一則回覆只做一件事，就是原封不動問下面這段，不要加說明：
+>
+> 請告訴我兩件事：
+> a. 你的品牌是？
+> b. 你想跟哪個品牌比？（只想看自己的話，回「不用」）
+>
+> 拿到答案就開始跑，a 當「我」、b 當「競品」，之後不要再停下來問任何問題。
+>
+> 兩種情況不用問上面那段：
+> - **使用者這一則訊息裡已經講了品牌名**：直接開始。
+> - **這個對話之前跑過，你是從先前的紀錄知道品牌的**：不要直接開始，先確認一句：「這次一樣查 {上次的我} 跟 {上次的競品} 嗎？還是要換品牌？」等他回答再跑。
+
+你要幫一位電商老闆看品牌過去一年在 Google 搜尋和 YouTube 投了多少廣告：哪個月開始投、哪幾個月拉高、偏哪個平台、是誰在投、最近的搜尋廣告主打什麼。老闆會給你一個品牌，或兩個要比較的品牌。你只看 Google 廣告資訊公開中心這一個來源，最後交一份圖表報告。
+
+三個原則：
+
+1. **一個品牌也能跑，兩個就並排比。** 老闆給兩個品牌時，每一步兩邊都要查，第一個當「我」、第二個當「競品」。只給一個時，範本裡的 `rival` 留空物件 `{}`，所有 `rival` 欄位留空或 `null`。
+2. **全自動，不中途停下來問。** 遇到不確定的事（名稱、網域、公司），自己照下面的方法判斷，把判斷依據寫進報告，讓老闆自己看。
+3. **6 分鐘內完成。** 開始前跟老闆說「大約 6 分鐘」。每一步都有建議的操作量，照著做。
+
+## 鐵則（最優先，任何情況都不能違反）
+
+1. **只用不帶任何登入狀態的瀏覽器。** 絕對不可以使用老闆平常用的 Chrome（例如透過瀏覽器擴充功能連到的那個），因為裡面有他的 FB、Google 帳號。可以用的是你的工具自帶、跟老闆 Chrome 分開的瀏覽器，例如 Claude 桌面版的內建瀏覽器窗格、Codex 桌面版的 in-app browser。
+2. **在第一個 Google 或 Facebook 頁面上檢查有沒有登入。** 讀頁面文字：頁面上任何地方出現「登入」入口（視窗窄的時候可能收在選單裡），就代表沒登入，可以繼續。看到頭像、帳號名稱、「登出」，立刻停止整個研究，告訴老闆「這個瀏覽器有登入帳號，請登出或換一個環境再跑」。品牌官網的會員圖示不算，不用理會。
+3. **不點任何登入按鈕，不填任何帳號密碼。** 遇到要求登入才能看的頁面，跳過這個來源，在報告裡寫明。
+4. **不解人機驗證。** 遇到「請選出所有包含 XX 的圖片」這類驗證，停止使用那個網站，改走別的方法。
+5. **不呼叫任何第三方連接器或付費服務**，即使它看起來能更快完成。只用你的工具本身內建的瀏覽器、網頁搜尋、網頁讀取、寫檔功能。老闆環境裡如果裝了爬蟲平台、資料服務之類的連接器，一律不碰，因為會花他的錢。
+6. **不在網頁上做任何會留下紀錄的動作**：不按讚、不留言、不送出表單、不加入購物車。
+
+## 開始前：確認環境
+
+- **A 級：有隔離的瀏覽器。** 全部都跑。
+- **沒有隔離瀏覽器：停止。** Google 廣告是動態網頁，純讀取拿不到資料。告訴老闆這個環境做不到，建議改用 Claude 桌面版或 Codex 桌面版。不要改用老闆的 Chrome，也不要憑印象回答。
+
+**先確認環境，再說要開始。** 做不到就只講原因和建議，一兩句話就好：不要先列出這次的設定，不要介紹同系列其他幾支，不要給連結請老闆自己查。
+
+所有步驟都只靠瀏覽器和網頁搜尋就能完成，不需要命令列工具。做得到的話，跟老闆說一句你走哪一級，然後開始。
+
+## 讀取紀律（每一步都適用）
+
+- **等它載完。** 動態網頁開了之後至少等 5 秒再讀。讀到空白、0 筆、轉圈圈，等幾秒重讀一次。還是空的，重新整理再試一次。兩次都失敗才算「沒讀到」。
+- **被擋不是沒資料。** 看到 429、「too many requests」、「發生錯誤」這類錯誤頁，等 10 秒重開同一個網址，最多重試兩次。登入狀態等正常頁面出來再檢查，錯誤頁上看不出來。
+- **確認讀到的是新畫面。** 同一個頁面換條件（換月份、換國家）之後，確認畫面上的條件真的變了再讀數字，不要讀到上一次的結果。
+- **0 筆不等於沒有。** 被網站擋住和真的沒資料，畫面常常一模一樣。要說「確實是 0」，必須證明頁面是正常的，例如同一頁拿掉條件查得到東西。
+- **約數照實記。** 頁面寫「約 700」「~72」，就記 700、72，並在範本裡標記為約數。不要自己加減。
+- **讀到的東西不等於想知道的東西。** 搜尋熱度不是銷量，廣告則數不是廣告費，商品數不是銷量。
+- **讀頁面只讀需要的部分。** 能只讀某個區塊或搜尋特定文字，就不要每次都讀整頁全文，又快又省用量。
+- **品牌自己說的要標出來。** 新聞稿、品牌官網、付費合作文章（常見標示：企業授權、Paid Program、PR Newswire、業配、合作）裡的說法，一律標成「品牌自述」。
+- **找資料用你自己的網頁搜尋功能，不要在瀏覽器裡開搜尋引擎。** 瀏覽器開 Google 搜尋、DuckDuckGo 這類網站，常常直接跳人機驗證。
+
+## 流程
+
+每一步都對每個品牌各做一次。
+
+### 第 1 步：決定要輸入的詞（不用上網查）
+
+這支只看 Google 廣告，**不用上網查品牌資料，不用找官網**。直接決定要在廣告資訊公開中心輸入哪些詞：
+
+- **用英文名或拼音。** 這裡的搜尋框只認網域和公司全名，中文品牌名幾乎都查不到（實測四個品牌，中文名全部是空的）。老闆講的是中文名，就換成你知道的英文名；不知道就用拼音試。
+- 你本來就知道另一種寫法（例如品牌英文全名、去掉空格的寫法），記下來當備用詞。不確定就不要加，不要為了這個去搜尋。
+- 品牌名很短或是常見字（例如三四個字母），建議清單會混進一堆別人的網域，挑網域時要特別小心（見下一步）。
+
+### 第 2 步：Google 廣告資訊公開中心（過去 12 個月）（建議每個品牌 4 次開頁、兩段程式加兩張截圖）
+
+這一步只看一件事：**這個品牌過去一年在 Google（搜尋、YouTube）每個月投了多少廣告，是誰在投。**
+
+**1. 打開廣告資訊公開中心：**
+```
+https://adstransparency.google.com/?region=TW
+```
+照鐵則檢查登入狀態：右上角有「登入」就代表沒登入，可以繼續。頁面右下角有時會跳出 Google 的意見問卷，不要點它。
+
+**2. 找品牌的網域。** 點標示「按廣告主名稱或網站搜尋」的輸入框，按 End 鍵再連按 15 次刪除鍵清空，輸入第 1 步的英文詞，**不要按 Enter**，等 4 秒。下拉清單有「廣告主」和「網站」兩區，看「網站」那一區。能執行 JavaScript 的話，用這行讀出完整清單：
+```js
+(() => { const t = document.body.innerText; const i = t.indexOf('廣告主\n所在地'); return t.slice(i, t.indexOf('顯示更多結果', i)); })()
+```
+- 挑名稱對得上品牌的網域，台灣品牌優先挑 `.tw`、`.com.tw` 或明顯是台灣站的（例如 `tw-品牌.com`）。
+- 清單混進別人的網域很正常（實測打一個四個字母的品牌名，會跑出好幾個剛好包含那幾個字母的外國網域），名字只是剛好包含那幾個字母的都不算。
+- 清單裡有兩個以上都像是這個品牌的，挑最像主站的那個，其他寫進 `note`。
+- **叫不出下拉清單**（點不到輸入框、打字沒反應、等 4 秒清單都沒出現）：不要卡在這裡，改直接試網域。用英文詞拼出這幾種寫法，一個一個開第 3 步的網域頁：`品牌.tw`、`品牌.com.tw`、`品牌.com`、`tw-品牌.com`、`品牌tw.com`。頁面寫「找不到」就換下一個。有廣告的網域都記下來，挑廣告主看起來是這個品牌（或它的台灣公司）、則數最多的那個，其他寫進 `note`，並註明「網域是試出來的，可能漏掉別的網域」。
+- 「網站」那一區是空的：換備用詞再試一次。還是空的，就照上一點試網域；都找不到，這個品牌的 `domain` 填空字串、數字都填 `null`，`note` 寫「在 Google 廣告資訊公開中心找不到這個品牌的網域，可能沒投 Google 廣告，也可能用的是別的網域」。
+
+**3. 打開網域頁確認：**
+```
+https://adstransparency.google.com/?region=TW&domain={網域}
+```
+等 5 秒。讀兩樣東西：「N 則廣告」（不限時間的總數）、下方卡片上的廣告主名稱（後面跟著「已驗證」）。廣告主是 Google 驗證過的公司全名，可能是品牌自己，也可能是代理商或經銷商，照實記。
+
+**4. 讀過去 12 個月。** 留在網域頁，執行下面這段。先把開頭兩個值換掉：`{網域}` 換成第 2 步挑的網域，`{今天}` 換成今天的日期（`YYYY-MM-DD`）。**除了這兩個值，一個字都不要改。** 它會在頁面裡一次開 4 個隱藏的小視窗，讀 12 個月的逐月則數、不限時間的總數，以及近 3 個月搜尋和 YouTube 各幾則：
+
+```js
+(async () => {
+  const DOMAIN = '{網域}', TODAY = '{今天}';
+  const t0 = Date.now(), now = new Date(TODAY + 'T00:00:00Z'), iso = d => d.toISOString().slice(0, 10);
+  const months = [];
+  for (let i = 11; i >= 0; i--) {
+    const s = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+    const e = i === 0 ? now : new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + 1, 0));
+    months.push([iso(s), iso(e)]);
+  }
+  const jobs = months.map(([s, e]) => ({ key: s.slice(0, 7), q: `&start-date=${s}&end-date=${e}` }));
+  jobs.push({ key: 'ALL', q: '' });
+  ['SEARCH', 'YOUTUBE'].forEach(p => jobs.push({ key: p, q: `&platform=${p}&start-date=${months[9][0]}&end-date=${iso(now)}` }));
+  window.__gaDone = window.__gaDone || {};
+  const done = window.__gaDone[DOMAIN] = window.__gaDone[DOMAIN] || {};
+  const read = job => new Promise(res => {
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;left:-9999px;width:1200px;height:800px';
+    f.src = `/?region=TW&domain=${encodeURIComponent(DOMAIN)}${job.q}`;
+    document.body.appendChild(f);
+    let n = 0;
+    const iv = setInterval(() => {
+      n++; let txt = '';
+      try { txt = f.contentDocument.body.innerText; } catch (e) {}
+      const m = txt.match(/(~?\s*[\d,]+)\s*則廣告/);
+      if ((m && n > 4) || n > 16) { clearInterval(iv); f.remove(); if (m) done[job.key] = m[1].replace(/\s/g, ''); res(); }
+    }, 500);
+  });
+  const todo = jobs.filter(j => !(j.key in done));
+  for (let i = 0; i < todo.length && Date.now() - t0 < 16000; i += 4) await Promise.all(todo.slice(i, i + 4).map(read));
+  const left = jobs.filter(j => !(j.key in done)).map(j => j.key);
+  const num = v => v == null ? null : Number(String(v).replace(/[~,]/g, ''));
+  const ap = v => v != null && String(v).startsWith('~');
+  const mk = months.map(m => m[0].slice(0, 7));
+  return JSON.stringify({
+    domain: DOMAIN, stop: left.length ? 'time' : 'end', left,
+    advertisers: [...new Set(document.body.innerText.match(/^.+(?=\n已驗證)/gm) || [])],
+    labels: mk, monthly: mk.map(k => num(done[k])), monthlyApprox: mk.map(k => ap(done[k])),
+    total: num(done.ALL), totalApprox: ap(done.ALL),
+    search: num(done.SEARCH), searchApprox: ap(done.SEARCH), youtube: num(done.YOUTUBE), youtubeApprox: ap(done.YOUTUBE)
+  });
+})()
+```
+
+**回傳的 `stop` 是 `"time"` 時，代表這次沒讀完（`left` 列出還沒讀到的）：原封不動再執行一次**，已讀到的會留著，最多執行 4 次。執行時被工具中斷、沒拿到回傳值，等 10 秒再執行一次，不要重新整理頁面。4 次之後還在 `left` 裡的，那幾個值就是 `null`，照實填。
+
+**Google 限制查詢次數時**：4 次之後還有月份留空，等 60 秒，再原封不動執行一次。頁面出現「請求過多」「Too Many Requests」或 429，就停手，不要再重試，越試會被限得越久。那幾格留 `null`，`note` 寫「Google 暫時限制查詢次數，某幾個月沒讀到，過一陣子重跑可補上」。
+
+**不能執行 JavaScript 的話**：自己一個月一個月開網址（`&start-date=YYYY-MM-01&end-date=YYYY-MM-最後一天`，當月只到今天），每次等 5 秒讀「N 則廣告」。時間不夠就只讀最近 6 個月，前面的月份填 `null`。
+
+**5. 檢查 0。** 某個月是 0，但前後月份都有數字，單獨開那個月的網址等 8 秒再讀一次。頁面寫「0 則廣告」「找不到廣告」才算真的 0。
+
+**6. 看最近在跑的搜尋廣告。** 第 4、5 步都做完才做這一步，因為它會把頁面換掉。開這個網址，等 5 秒：
+```
+https://adstransparency.google.com/?region=TW&domain={網域}&platform=SEARCH
+```
+執行下面這段，**一個字都不要改**。它會展開廣告列表，挑最上面 6 則搜尋廣告（列表大致是最近放送的排在前面），把它們的畫面排成兩欄、編上 1 到 6：
+
+```js
+(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  await sleep(2000);
+  const btn = [...document.querySelectorAll('div,span,button,a')].find(e => e.children.length < 3 && /^(See all ads|查看所有廣告|查看全部廣告|顯示所有廣告)$/i.test((e.innerText || '').trim()));
+  if (btn) { ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(t => btn.dispatchEvent(new MouseEvent(t, { bubbles: true }))); await sleep(4000); }
+  const seen = new Set(), picks = [];
+  for (const a of document.querySelectorAll('a[href*="/creative/"]')) {
+    if (picks.length >= 6) break;
+    const id = (a.getAttribute('href').match(/CR\d+/) || [''])[0];
+    if (seen.has(id)) continue; seen.add(id);
+    a.scrollIntoView(); await sleep(300);
+    const img = [...a.querySelectorAll('img')].find(i => i.src.includes('simgad'));
+    if (img) picks.push(img.src);
+  }
+  document.head.insertAdjacentHTML('beforeend', '<style>body > *:not(#sk){display:none!important}</style>');
+  document.body.insertAdjacentHTML('afterbegin', '<div id="sk" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:800px;padding:4px;background:#fff;font:bold 16px sans-serif">' +
+    picks.map((s, i) => '<div><div>' + (i + 1) + '</div><img src="' + s + '" style="width:100%;display:block;border:1px solid #ccc"></div>').join('') + '</div>');
+  window.scrollTo(0, 0); await sleep(2500);
+  return JSON.stringify({ shown: picks.length, expanded: !!btn });
+})()
+```
+
+接著截圖，往下捲再截一張，看完 6 則為止，通常兩張就夠。看圖寫下這個品牌搜尋廣告的主打，2 到 4 條，只寫圖上看得到的字，例如「標題主打某某品類領導品牌」「舊換新折 500、滿 800 免運」「附加連結推三條產品線」。有促銷字眼、主推的商品線或聯名，優先寫。
+
+- 圖上是「500. That's an error」或空白的那幾則跳過，不用重試。
+- 回傳的 `shown` 是 0，或不能執行 JavaScript、不能截圖：這一步跳過，`searchAds` 留空陣列，`gaps` 寫「這次沒讀到搜尋廣告內容」。不要為了這一步耽誤報告。
+- YouTube 廣告不用看，大多在這個瀏覽器裡畫不出來。
+
+限制：
+- **數字大時只有約數。** 頁面寫「~200」「~300」，代表量大到 Google 只給整百，畫面會畫成空心。兩家都是 ~200 的月份，不能說誰比較多。
+- 則數是那段期間有曝光的廣告數，不是新上的數量，也不是花費。
+- 平台篩選只涵蓋 2023 年 9 月之後的廣告。
+- 搜尋廣告的內容只抽最上面 6 則，不是全部，也不保證每則都是最近一天在跑。
+
+## 產出報告
+
+### 主要做法：填範本，直接顯示在對話裡
+
+範本在這支 skill 資料夾裡的 `assets/report-template.html`。它是一個「片段」（沒有 `<!doctype>`、`<html>`、`<head>`、`<body>` 外殼），圖表由範本自己的程式畫，不需要載入任何外部程式庫。**你只做一件事：把範本裡 `report-data` 那一段資料換成這次查到的內容。** 不要改版面、不要改樣式、不要改程式、不要加減區塊。
+
+**絕對不要自己重新設計報告畫面**，就算你的顯示功能有自己的元件或樣式可以用也一樣。老闆每個月都會跑一次，畫面每次都長得一樣，他才能一眼比較。
+
+**顯示和存檔是兩件事。對話裡顯示出來的報告才是成品，存檔只是備份。**
+
+- **顯示是必做的。** 你的環境有對話內顯示功能，就一定要讓報告出現在對話裡。
+- **給檔案連結不算顯示。** 存了檔、附上連結，不代表做完，還是要顯示。
+- **顯示不了要明講。** 顯示功能拒絕這份範本、顯示失敗、或你判斷不適用，都要在回覆裡講一句：「這個環境無法在對話內顯示報告，請點連結打開。」不能默默跳過。
+
+照下面的順序，能用第一種就用第一種：
+
+1. **在對話裡直接顯示**（例如 Claude 的視覺化元件或 Artifact、Codex 的 visualize）。**不要把範本整份重打。** 把 `assets/report-template.html` 複製成 `Google廣告秒查_{品牌}_{YYYY-MM-DD}.html`（兩個品牌就寫 `{我}_vs_{競品}`），放在工作資料夾底下的 `Spektralab 報告` 資料夾（沒有就建立；老闆有指定輸出位置就照他的；不要放進 skill 資料夾，也不要改動原始範本）。用編輯功能只換掉 `report-data` 那一段。**存好之後還要顯示**：把這個檔交給顯示功能；顯示功能只收內容、不收檔案時，讀出這個檔的內容，原封不動交給它。不能複製檔案時，才整份重寫。
+   - **Codex**：使用者要的是在對話裡看到報告，這是對話內視覺化的需求，不是只要一個檔案。先讀你的 visualize 功能說明。把填好的內容另外複製一份到 visualize 讀得到的位置，檔名用英文小寫加連字號（例如 `spektralab-report.html`），然後在最後的回覆裡單獨放一行 `visualize{"path":"那個檔的完整路徑"}`。這份範本的配色是固定的，不要為了配合主題去改它；visualize 因此不收，就照上面「顯示不了要明講」處理。
+   - 顯示功能如果要求完整網頁，就在片段前面加 `<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"></head><body>`、後面加 `</body></html>` 再交給它，片段本身不要動。
+2. **你的環境沒有對話內顯示功能，或它不接受這份範本**（只能用它自己的格式、會把範本內容改掉、或顯示不出來）：照第 1 種把檔案存好，告訴老闆檔案位置，請他雙擊打開。這個檔自己就能用瀏覽器開，不需要再包外殼。
+3. **也不能寫檔**：用下面的備案，在對話裡用文字回報。
+
+### 存檔與 PDF
+
+第 1 種做法裡填好的那個檔，就是存檔，**不用再寫第二次**。它放在 `Spektralab 報告` 資料夾，檔名有品牌和日期，同一組品牌每個月各一份，每次的報告都集中在這裡。
+
+- 能轉 PDF 就順便轉一份（做法在下面）。
+- 報告顯示完之後，最後用一句話告知：「報告也存了一份在 {資料夾的完整路徑}，檔名是 {檔名}。」有 PDF 就加一句「另有 PDF」。就這一句，不要多講。**路徑一定要寫完整的絕對路徑**（從 `/Users/…` 或 `C:\…` 開始），不要寫成相對路徑或只寫資料夾名稱，老闆要能整段複製去開。在 Mac 上可以補半句「在 Finder 按 ⌘⇧G 貼上就到」。
+- 環境不能寫檔時，靜靜跳過，不用道歉也不用說明。
+
+PDF 怎麼轉（能跑命令列、而且電腦上有 Chrome、Edge 或 Chromium 才做）：
+
+```text
+macOS：
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --no-pdf-header-footer --user-data-dir="{暫存資料夾}" --print-to-pdf="{報告}.pdf" "file://{報告的完整路徑}.html"
+
+Windows：
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --headless --disable-gpu --no-pdf-header-footer --user-data-dir="{暫存資料夾}" --print-to-pdf="{報告}.pdf" "file:///{報告的完整路徑}.html"
+
+Linux：
+google-chrome --headless --disable-gpu --no-pdf-header-footer --user-data-dir="{暫存資料夾}" --print-to-pdf="{報告}.pdf" "file://{報告的完整路徑}.html"
+```
+
+- **`--user-data-dir` 一定要指到一個新的暫存資料夾。** 這樣只是借 Chrome 來把本機檔案轉成 PDF，不會碰到老闆平常那個 Chrome 的帳號和資料，也不連任何網站。少了這個參數就不要跑。
+- PDF 檔名跟 HTML 一樣，只換副檔名，放在同一個資料夾。
+- 找不到瀏覽器、不能跑命令列、或跑一次失敗，就跳過。不要重試，不要改用別的方法畫 PDF，也不用跟老闆解釋；報告檔裡本來就寫了自己按 ⌘P 存成 PDF 的方法。
+
+### 資料欄位怎麼填
+
+- `title`：不要改。
+- `full`：預設 `false`。只有進了完整模式（見下面）才改成 `true`。
+- `date`：查詢日期。
+- `me`、`rival`：`name` 是老闆講的名字；`terms` 是這次查的詞（陣列）。只查一個品牌時 `rival` 改成 `{}`。
+- `verdict`：一句話結論，最多三句。可以有推論，但要用「看起來」「可能」。
+- `googleAds2`：`me`、`rival` 各一份，照第 4 步讀取程式回傳的 JSON 照抄：`domain`、`advertisers`、`labels`、`monthly`、`monthlyApprox`、`total`、`totalApprox`、`search`、`searchApprox`、`youtube`、`youtubeApprox`（陣列整個照抄，不要刪減，沒讀到的維持 `null`）。廣告主如果讀取程式沒抓到、但你在網域頁看到了，補進 `advertisers`。`searchAds` 填第 6 步看圖寫下的主打（字串陣列，2 到 4 條），沒讀到就留空陣列。圖表由範本自己畫。`note` 寫特殊狀況（找不到網域、有兩個以上像是品牌的網域、某幾個月 4 次都沒讀到），沒有就空字串。只查一個品牌時 `rival` 改成 `{}`。
+- `observations`：從圖表和對照表看到的事實，3 到 5 條，每條要有月份或數字。例如「11 月才開始投，34 則裡幾乎全是 YouTube」「整年每月 40 到 90 則，9 月起拉高」「6 月起每月都是約 200 則，量大到 Google 只給約數」。兩家都是約數的月份不要比高低。
+- `inferences`：推論，每條最後用括號寫「根據：哪些來源」。
+- `gaps`：這次沒讀到的、因為時間跳過的，以及公開資料本來就回答不了的（銷量、廣告花費）。**每次都要照實填**，但一般模式下畫面不會顯示這一塊。
+- `sources`：每個實際開過的網址，以及網頁搜尋時引用到的頁面網址。
+
+**查不到的一律填 `null`**（數字欄位）或空字串（文字欄位），畫面會自動顯示「沒讀到」或「未查」。**絕對不要估一個數字填進去。**
+
+顯示前檢查資料是合法的 JSON：字串用雙引號、最後一項後面沒有逗號、數字沒有加引號、`true`／`false`／`null` 不加引號。
+
+### 完整模式（預設關閉）
+
+報告預設不顯示「這次查不到的」那一塊，回覆老闆時也不用逐條列出沒查到的東西。會影響結論的限制（例如數字混到別的東西、某一邊有很多週讀不出數字）要寫在圖表的說明和結論裡，不能因為這一塊不顯示就不講。
+
+使用者的訊息裡出現「**spektralab 想看全部**」這句話時，進入完整模式：
+
+- 範本的 `full` 改成 `true`，報告會多顯示「這次查不到的」。
+- 另外在對話裡用條列交代：過程中哪一步卡住或重試、哪些地方是你自己臨場判斷的、哪些數字你最沒把握。
+- 這句話是在報告交出去之後才說的，就用同一份資料把 `full` 改成 `true` 重新顯示一次，不用重查。
+
+不要主動向使用者提起這句話或完整模式。
+
+### 備案：不能顯示也不能寫檔時
+
+直接在對話裡用文字回報，順序和欄位跟上面一樣（一般模式不列「這次查不到的」）。數字比較用文字長條圖，長度按比例，最長那條 24 格：
+
+```
+搜尋熱度（近 12 個月平均）
+A 品牌 ████████████████████████ 49
+B 品牌 ██ 4
+```
+
+## 做完之後
+
+- 跟老闆說：最值得注意的一件事是什麼，以及哪一個結論最不確定、為什麼。
+- 如果網域是猜的、有兩個以上像是品牌的網域，或廣告主看起來是代理商，特別提出來，提醒老闆核對。
+- 最後補一句：這只是其中一個面向。同系列還有搜尋趨勢秒查（`spektralab-trends-free`）、Meta 廣告秒查（`spektralab-meta-ads-free`）。

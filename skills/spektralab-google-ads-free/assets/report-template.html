@@ -1,0 +1,289 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<div id="cs-report">
+<!--
+  給 AI 的說明：這是固定範本，只改下面 report-data 這一段 JSON。
+  不要改版面、不要加減區塊、不要改 style 和 script。
+  數字欄位填數字；查不到的填 null，畫面會自動顯示「沒讀到」或「未查」。
+  頁面給的是約數時，把該區塊的 approx 設成 true，圖上會標「約」並畫成空心。
+  只有部分是約數時，approx 改寫成 {"me":[逐筆 true/false], "rival":[逐筆 true/false]}。
+  只查一個品牌時，rival 整個留空物件 {}，畫面會自動只顯示一邊。
+  full 預設 false，「這次查不到的」不會顯示；只有使用者明講要看全部時才改成 true。
+-->
+<script id="report-data" type="application/json">
+{
+  "title": "Google 廣告秒查",
+  "full": false,
+  "date": "YYYY-MM-DD",
+  "me": {
+    "name": "",
+    "terms": []
+  },
+  "rival": {
+    "name": "",
+    "terms": []
+  },
+  "verdict": "",
+  "googleAds2": {
+    "note": "",
+    "me": {
+      "domain": "",
+      "advertisers": [],
+      "labels": [],
+      "monthly": [],
+      "monthlyApprox": [],
+      "total": null,
+      "totalApprox": false,
+      "search": null,
+      "searchApprox": false,
+      "youtube": null,
+      "youtubeApprox": false,
+      "searchAds": []
+    },
+    "rival": {
+      "domain": "",
+      "advertisers": [],
+      "labels": [],
+      "monthly": [],
+      "monthlyApprox": [],
+      "total": null,
+      "totalApprox": false,
+      "search": null,
+      "searchApprox": false,
+      "youtube": null,
+      "youtubeApprox": false,
+      "searchAds": []
+    }
+  },
+  "observations": [],
+  "inferences": [],
+  "gaps": [],
+  "sources": []
+}
+</script>
+<style>
+#cs-report{--ink:#111827;--text:#4B5563;--sub:#374151;--weak:#6B7280;--faint:#9CA3AF;--line:#E5E7EB;--cream:#FCFAF2;--brand:#77969A;--s1:#CB1B45;--s2:#58B2DC;
+  background:var(--cream);color:var(--ink);font-family:Geist,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  font-size:16px;line-height:1.7;max-width:880px;margin:0 auto;padding:16px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+#cs-report *{box-sizing:border-box}
+#cs-report .hero{background:var(--brand);color:#FFFFFF;border-radius:24px;padding:28px 24px}
+#cs-report h1{font-size:28px;font-weight:700;margin:0;line-height:1.3}
+#cs-report .hero p{margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.9)}
+#cs-report .hero .mark{margin:0 0 10px;font-weight:700;color:#FFFFFF}
+#cs-report .hero a{color:#FFFFFF;font-weight:700}
+#cs-report h2{font-size:18px;font-weight:700;margin:0 0 12px}
+#cs-report .card{background:#FFFFFF;border:1px solid var(--line);border-radius:8px;padding:24px;margin-top:16px}
+#cs-report .note{font-size:14px;color:var(--weak);margin:8px 0 0}
+#cs-report .verdict{color:var(--sub)}
+#cs-report table{width:100%;border-collapse:collapse;font-size:14px}
+#cs-report th{background:#F9FAFB;font-weight:600;color:var(--sub);text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+#cs-report td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+#cs-report td.k{color:var(--sub);font-weight:600;width:24%;min-width:7em}
+#cs-report td.v{color:var(--ink);font-weight:700}
+#cs-report .sw{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:baseline}
+#cs-report .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+#cs-report dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}
+#cs-report dt{color:var(--weak)}
+#cs-report dt.who{color:var(--ink);font-weight:700;grid-column:1 / -1}
+#cs-report dd{margin:0;color:var(--sub)}
+#cs-report ul{margin:0;padding-left:20px;font-size:14px;color:var(--text)}
+#cs-report li{margin:6px 0}
+#cs-report .weak{color:var(--faint);font-weight:400;font-size:14px}
+#cs-report .src li{word-break:break-all}
+#cs-report a{color:var(--ink);font-weight:600;text-decoration:none}
+#cs-report a:hover{text-decoration:underline}
+#cs-report svg{width:100%;height:auto;display:block;overflow:visible}
+#cs-report .show-sm{display:none}
+@media (max-width:600px){#cs-report .hide-sm{display:none}#cs-report .show-sm{display:block;margin-top:4px;font-weight:400;color:var(--weak)}#cs-report th,#cs-report td{padding:12px 8px}#cs-report .card{padding:16px}}
+#cs-report .foot{margin:16px 4px 0;font-size:14px;color:var(--weak)}
+@page{size:A4;margin:12mm}
+@media print{
+  #cs-report{background:#FFFFFF;max-width:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #cs-report .card,#cs-report .hero,#cs-report tr,#cs-report li{break-inside:avoid;page-break-inside:avoid}
+  #cs-report h2{break-after:avoid;page-break-after:avoid}
+  #cs-report .no-print{display:none}
+  #cs-report a{text-decoration:none}
+}
+</style>
+
+<div class="hero">
+  <p class="mark"><a href="https://spektralab.io/" target="_blank" rel="noopener">Spektralab</a></p>
+  <h1 id="cs-title"></h1>
+  <p id="cs-subtitle"></p>
+</div>
+
+<section class="card" id="cs-sec-google2">
+  <h2>過去 12 個月的 Google 廣告</h2>
+  <div id="cs-c-google2"></div>
+  <p class="note" id="cs-google2-note"></p>
+</section>
+
+<section class="card" id="cs-sec-verdict">
+  <h2>一句話結論</h2>
+  <div class="verdict" id="cs-verdict"></div>
+</section>
+
+<section class="card" id="cs-sec-gstats">
+  <h2 id="cs-gstats-title">廣告對照</h2>
+  <table>
+    <thead id="cs-gstats-head"></thead>
+    <tbody id="cs-gstats"></tbody>
+  </table>
+  <p class="note" id="cs-gstats-note"></p>
+</section>
+
+<section class="card" id="cs-sec-observations">
+  <h2>從走勢看到的</h2>
+  <ul id="cs-observations"></ul>
+</section>
+
+<section class="card" id="cs-sec-gads">
+  <h2>最近在跑的搜尋廣告</h2>
+  <div class="grid"><dl id="cs-ga-me"></dl><dl id="cs-ga-rival"></dl></div>
+  <p class="note">從 Google 搜尋廣告列表最上面 6 則的畫面歸納，只寫看得到的字。這是抽樣，不是全部。</p>
+</section>
+
+<section class="card" id="cs-sec-inferences">
+  <h2>推論 <span class="weak">未經驗證</span></h2>
+  <ul id="cs-inferences"></ul>
+</section>
+
+<section class="card" id="cs-sec-gaps">
+  <h2>這次查不到的</h2>
+  <ul id="cs-gaps"></ul>
+</section>
+
+<section class="card" id="cs-sec-sources">
+  <h2>來源</h2>
+  <ul class="src" id="cs-sources"></ul>
+</section>
+
+<p class="foot">這份報告只用公開資料。看得到Google 廣告則數，看不到銷量，也看不到廣告花費。</p>
+<p class="foot">這裡看的是市場上的熱度。自己店裡的訂單賺不賺、廣告花得值不值得，Spektralab 可以幫你算：<a href="https://spektralab.io/" target="_blank" rel="noopener">spektralab.io →</a></p>
+<p class="foot">Spektralab Google 廣告秒查 v3（2026-11-30）</p>
+<p class="foot no-print" id="cs-print-hint" style="display:none">要 PDF：按 ⌘P（Windows 按 Ctrl+P），目的地選「儲存為 PDF」。</p>
+
+<script>
+(function(){
+  var root = document.getElementById('cs-report');
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function show(v){ return (v === null || v === undefined || v === '') ? '沒讀到' : v; }
+  function num(v){ return typeof v === 'number' && isFinite(v); }
+  function hide(id){ var e = $(id); if (e) e.style.display = 'none'; }
+  var D;
+  try { D = JSON.parse($('report-data').textContent); }
+  catch(e){ root.insertAdjacentHTML('afterbegin', '<div class="card">報告資料格式有誤，無法顯示：' + esc(e.message) + '</div>'); return; }
+  D.me = D.me || {}; D.rival = D.rival || {};
+  var me = D.me.name || '', rv = D.rival.name || '', two = !!rv;
+  var INK = '#111827', FAINT = '#9CA3AF', LINE = '#E5E7EB';
+  var C1 = two ? '#CB1B45' : INK, C2 = '#58B2DC';
+  function sw(c){ return '<span class="sw" style="background:' + c + '"></span>'; }
+
+  $('cs-title').textContent = two ? (me + ' vs ' + rv) : (me || '報告');
+  $('cs-subtitle').textContent = (D.title || '競品秒查') + '｜查詢日期 ' + (D.date || '') + '｜全部來自公開資料';
+
+  if (D.verdict) $('cs-verdict').textContent = D.verdict; else hide('cs-sec-verdict');
+
+  function niceMax(v){
+    if (!(v > 0)) return 10;
+    var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10)), steps = [1, 2, 2.5, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= v) return steps[i] * p;
+    return 10 * p;
+  }
+  function axis(W, L, R, max, y){
+    var g = '';
+    for (var k = 0; k <= 4; k++){
+      var v = max * k / 4, yy = y(v);
+      g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + LINE + '" stroke-dasharray="3 3"/>' +
+           '<text x="' + (L - 6) + '" y="' + (yy + 4) + '" font-size="11" text-anchor="end" fill="' + FAINT + '">' + (Math.round(v * 10) / 10) + '</text>';
+    }
+    return g;
+  }
+  function empty(el){ el.innerHTML = '<p class="note">沒有資料</p>'; }
+
+  function pickApprox(a, side, j){
+    if (a && typeof a === 'object' && !Array.isArray(a)){ var arr = a[side]; return Array.isArray(arr) ? !!arr[j] : !!arr; }
+    return !!a;
+  }
+  function barChart(el, labels, a, b, approx, aria){
+    labels = labels || []; a = a || []; b = two ? (b || []) : [];
+    if (!labels.length){ empty(el); return; }
+    var W = 560, H = 250, L = 38, R = 8, T = two ? 44 : 24, B = 28;
+    var max = niceMax(Math.max.apply(null, a.concat(b).filter(num).concat([10])));
+    function y(v){ return T + (H - T - B) * (1 - v / max); }
+    var n = labels.length, slot = (W - L - R) / n, bw = Math.min(44, slot * (two ? 0.3 : 0.45));
+    var g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(aria) + '">' + axis(W, L, R, max, y);
+    labels.forEach(function(l, i){
+      var cx = L + slot * (i + 0.5);
+      g += '<text x="' + cx + '" y="' + (H - 8) + '" font-size="11" text-anchor="middle" fill="' + FAINT + '">' + esc(l) + '</text>';
+      var sides = two ? [[a[i], C1, 'me', cx - bw - 2], [b[i], C2, 'rival', cx + 2]] : [[a[i], C1, 'me', cx - bw / 2]];
+      sides.forEach(function(s){
+        var v = s[0], bx = s[3];
+        if (num(v)){
+          var top = y(v), h = (H - B) - top, ap = pickApprox(approx, s[2], i) && v > 0;
+          if (h > 0) g += ap
+            ? '<rect x="' + (bx + 1) + '" y="' + (top + 1) + '" width="' + (bw - 2) + '" height="' + Math.max(h - 1, 1) + '" fill="#FFFFFF" stroke="' + s[1] + '" stroke-width="2"/>'
+            : '<rect x="' + bx + '" y="' + top + '" width="' + bw + '" height="' + h + '" fill="' + s[1] + '"/>';
+          g += '<text x="' + (bx + bw / 2) + '" y="' + (top - 6) + '" font-size="12" font-weight="700" text-anchor="middle" fill="' + INK + '">' + (ap ? '約 ' : '') + v + '</text>';
+        } else {
+          g += '<text x="' + (bx + bw / 2) + '" y="' + (H - B - 6) + '" font-size="11" text-anchor="middle" fill="' + FAINT + '">未查</text>';
+        }
+      });
+    });
+    if (two){
+      g += '<rect x="' + L + '" y="2" width="10" height="10" fill="' + C1 + '"/><text x="' + (L + 14) + '" y="11" font-size="11" fill="' + INK + '">' + esc(me) + '</text>';
+      var off = L + 26 + me.length * 12;
+      g += '<rect x="' + off + '" y="2" width="10" height="10" fill="' + C2 + '"/><text x="' + (off + 14) + '" y="11" font-size="11" fill="' + INK + '">' + esc(rv) + '</text>';
+    }
+    el.innerHTML = g + '</svg>';
+  }
+
+  var G2 = D.googleAds2;
+  if (G2){
+    G2.me = G2.me || {}; G2.rival = G2.rival || {};
+    var gl = (G2.me.labels && G2.me.labels.length ? G2.me.labels : (G2.rival.labels || []));
+    var glab = gl.map(function(l, i){ var y = l.slice(0, 4), m = +l.slice(5, 7); return (i === 0 || m === 1) ? (y.slice(2) + '/' + m) : (m + '月'); });
+    barChart($('cs-c-google2'), glab, G2.me.monthly, G2.rival.monthly,
+      { me: G2.me.monthlyApprox || [], rival: G2.rival.monthlyApprox || [] }, 'Google 廣告逐月則數長条圖'.replace('条', '條'));
+    $('cs-google2-note').textContent = '每根柱子是那個月在台灣有曝光的廣告則數（搜尋、YouTube、多媒體都算），當月只算到查詢日。空心是約數：量大時 Google 只給整百。' + (G2.note ? ' ' + G2.note : '');
+    function gv(v, a){ return num(v) ? ((a ? '約 ' : '') + v + ' 則') : '沒讀到'; }
+    var rowsG = [
+      ['網域', function(s){ return s.domain || '沒找到'; }],
+      ['廣告主', function(s){ return (s.advertisers && s.advertisers.length) ? s.advertisers.join('、') : '沒讀到'; }],
+      ['不限時間', function(s){ return gv(s.total, s.totalApprox); }],
+      ['近 3 個月 搜尋', function(s){ return gv(s.search, s.searchApprox); }],
+      ['近 3 個月 YouTube', function(s){ return gv(s.youtube, s.youtubeApprox); }]
+    ];
+    $('cs-gstats-head').innerHTML = '<tr><th>項目</th><th>' + sw(C1) + esc(me) + '</th>' + (two ? '<th>' + sw(C2) + esc(rv) + '</th>' : '') + '</tr>';
+    $('cs-gstats').innerHTML = rowsG.map(function(r){
+      return '<tr><td class="k">' + r[0] + '</td><td class="v">' + esc(r[1](G2.me)) + '</td>' + (two ? '<td class="v">' + esc(r[1](G2.rival)) + '</td>' : '') + '</tr>';
+    }).join('');
+    if (!two) $('cs-gstats-title').textContent = '廣告概況';
+    var obsG = document.querySelector('#cs-sec-observations h2'); if (obsG) obsG.textContent = '從廣告看到的';
+    $('cs-gstats-note').textContent = '廣告主是 Google 驗證過的公司名稱，可能是品牌自己，也可能是代理商或經銷商，也可能是網紅或媒體公司，常見的情況是合作影片拿來投放。則數不是花費。';
+    var gaBlock = function(el, label, color, arr){
+      el.innerHTML = '<dt class="who">' + sw(color) + esc(label) + '</dt>' +
+        ((arr && arr.length) ? arr.map(function(s, i){ return '<dt>' + (i + 1) + '</dt><dd>' + esc(s) + '</dd>'; }).join('') : '<dt></dt><dd>沒讀到</dd>');
+    };
+    if ((G2.me.searchAds && G2.me.searchAds.length) || (two && G2.rival.searchAds && G2.rival.searchAds.length)) {
+      gaBlock($('cs-ga-me'), me, C1, G2.me.searchAds);
+      if (two) gaBlock($('cs-ga-rival'), rv, C2, G2.rival.searchAds); else hide('cs-ga-rival');
+    } else hide('cs-sec-gads');
+  } else { hide('cs-sec-google2'); hide('cs-sec-gstats'); hide('cs-sec-gads'); }
+
+  function list(sec, id, arr, link){
+    if (!$(id)) return;
+    if (!arr || !arr.length){ hide(sec); return; }
+    $(id).innerHTML = arr.map(function(s){
+      return '<li>' + (link ? '<a href="' + esc(s) + '" target="_blank" rel="noopener">' + esc(s) + '</a>' : esc(s)) + '</li>';
+    }).join('');
+  }
+  list('cs-sec-observations', 'cs-observations', D.observations);
+  list('cs-sec-inferences', 'cs-inferences', D.inferences);
+  list('cs-sec-gaps', 'cs-gaps', D.full === true ? D.gaps : null);
+  list('cs-sec-sources', 'cs-sources', D.sources, true);
+  try { if (window.self === window.top && location.protocol === 'file:') $('cs-print-hint').style.display = ''; } catch (e) {}
+})();
+</script>
+</div>
