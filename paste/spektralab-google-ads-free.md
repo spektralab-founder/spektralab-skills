@@ -5,7 +5,7 @@ description: Google 廣告秒查（Spektralab 免費版）。輸入一個品牌�
 
 # Google 廣告秒查
 
-版本：v3（2026-11-30）
+版本：v3.1（2026-12-01）
 
 > **如果你是被直接貼進對話的**（使用者沒有安裝，只是把這整份文字貼給你）：照這份說明直接開始。你的第一則回覆只做一件事，就是原封不動問下面這段，不要加說明、不要先介紹自己會做什麼：
 >
@@ -88,6 +88,7 @@ https://adstransparency.google.com/?region=TW
 - 挑名稱對得上品牌的網域，台灣品牌優先挑 `.tw`、`.com.tw` 或明顯是台灣站的（例如 `tw-品牌.com`）。
 - 清單混進別人的網域很正常（實測打一個四個字母的品牌名，會跑出好幾個剛好包含那幾個字母的外國網域），名字只是剛好包含那幾個字母的都不算。
 - 清單裡有兩個以上都像是這個品牌的，挑最像主站的那個，其他寫進 `note`。
+- **用主網域查，不要帶子網域。** 品牌的商店在 `shop.品牌.com.tw` 這類子網域，也是查 `品牌.com.tw`：主網域的結果已經包含子網域，帶著 `shop.`、`www.` 去查反而會是 0。
 - **叫不出下拉清單**（點不到輸入框、打字沒反應、等 4 秒清單都沒出現）：不要卡在這裡，改直接試網域。用英文詞拼出這幾種寫法，一個一個開第 3 步的網域頁：`品牌.tw`、`品牌.com.tw`、`品牌.com`、`tw-品牌.com`、`品牌tw.com`。頁面寫「找不到」就換下一個。有廣告的網域都記下來，挑廣告主看起來是這個品牌（或它的台灣公司）、則數最多的那個，其他寫進 `note`，並註明「網域是試出來的，可能漏掉別的網域」。
 - 「網站」那一區是空的：換備用詞再試一次。還是空的，就照上一點試網域；都找不到，這個品牌的 `domain` 填空字串、數字都填 `null`，`note` 寫「在 Google 廣告資訊公開中心找不到這個品牌的網域，可能沒投 Google 廣告，也可能用的是別的網域」。
 
@@ -454,7 +455,7 @@ B 品牌 ██ 4
 
 <p class="foot">這份報告只用公開資料。看得到Google 廣告則數，看不到銷量，也看不到廣告花費。</p>
 <p class="foot">這裡看的是市場上的熱度。自己店裡的訂單賺不賺、廣告花得值不值得，Spektralab 可以幫你算：<a href="https://spektralab.io/" target="_blank" rel="noopener">spektralab.io →</a></p>
-<p class="foot">Spektralab Google 廣告秒查 v3（2026-11-30）</p>
+<p class="foot">Spektralab Google 廣告秒查 v3.1（2026-12-01）</p>
 <p class="foot no-print" id="cs-print-hint" style="display:none">要 PDF：按 ⌘P（Windows 按 Ctrl+P），目的地選「儲存為 PDF」。</p>
 
 <script>
@@ -540,7 +541,7 @@ B 品牌 ██ 4
     var glab = gl.map(function(l, i){ var y = l.slice(0, 4), m = +l.slice(5, 7); return (i === 0 || m === 1) ? (y.slice(2) + '/' + m) : (m + '月'); });
     barChart($('cs-c-google2'), glab, G2.me.monthly, G2.rival.monthly,
       { me: G2.me.monthlyApprox || [], rival: G2.rival.monthlyApprox || [] }, 'Google 廣告逐月則數長条圖'.replace('条', '條'));
-    $('cs-google2-note').textContent = '每根柱子是那個月在台灣有曝光的廣告則數（搜尋、YouTube、多媒體都算），當月只算到查詢日。空心是約數：量大時 Google 只給整百。' + (G2.note ? ' ' + G2.note : '');
+    $('cs-google2-note').textContent = '每根柱子是那個月在台灣有曝光的廣告則數（搜尋、YouTube、多媒體都算），當月只算到查詢日。空心是約數：量大時 Google 只給整百。這裡只算連到這個網域的廣告，品牌把人導去蝦皮、momo 這類通路的廣告不在裡面。' + (G2.note ? ' ' + G2.note : '');
     function gv(v, a){ return num(v) ? ((a ? '約 ' : '') + v + ' 則') : '沒讀到'; }
     var rowsG = [
       ['網域', function(s){ return s.domain || '沒找到'; }],
