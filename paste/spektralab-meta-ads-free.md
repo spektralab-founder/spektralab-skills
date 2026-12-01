@@ -5,7 +5,7 @@ description: Meta 廣告秒查（Spektralab 免費版，查 FB 和 IG 的廣告�
 
 # Meta 廣告秒查
 
-版本：v2（2026-11-27）
+版本：v2.1（2026-12-01）
 
 > **如果你是被直接貼進對話的**（使用者沒有安裝，只是把這整份文字貼給你）：照這份說明直接開始。你的第一則回覆只做一件事，就是原封不動問下面這段，不要加說明、不要先介紹自己會做什麼：
 >
@@ -126,7 +126,7 @@ https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=T
     const d = blk.match(/(\d{4})年(\d+)月(\d+)日起?開始刊登/);
     const i = L.indexOf('贊助');
     const raw = L.find(s => /^(HTTPS?:\/\/)?[A-Z0-9-]+(\.[A-Z0-9-]+)+(\/\S*)?$/.test(s)) || '';
-    const inCopy = (blk.match(/https?:\/\/[^\s)）」』，、]+/i) || [''])[0];
+    const inCopy = (blk.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|net|org|tw|me|io|cc|is|ly|co|ee|shop|store|app|page|link|gl|jp|hk)(?:\.[a-z]{2})?(?=[\/\s?#]|$)/i) || [''])[0];
     const dom = (raw || inCopy).replace(/^https?:\/\//i, '').replace(/^www\./i, '').split('/')[0].toLowerCase();
     return { date: d ? d[1] + '-' + d[2].padStart(2, '0') + '-' + d[3].padStart(2, '0') : null, adv: i > 0 ? L[i - 1] : '', video: /\d+:\d\d \/ \d+:\d\d/.test(blk), link: plat(dom), hook: i >= 0 ? (L[i + 1] || '').slice(0, 40) : '' };
   });
@@ -152,7 +152,7 @@ https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=T
 - `partial`：`true` 代表沒載完（按了「查看更多」不再長出來，而且讀到的最舊卡片還不到半年前）。照實填，畫面會自動標「只讀到最新的 N 張」。
 - `video`：影片卡張數。
 - `collab`、`creators`：網紅合作廣告的張數、幾位創作者。合作廣告的廣告主欄會寫成「創作者名與品牌粉專名」。
-- `links`：每張卡片的連結去向。先看卡片按鈕上方那行網域；沒有按鈕的卡片，改抓文案裡第一個網址；兩個都沒有才算「沒放連結」。
+- `links`：每張卡片的連結去向。先看卡片按鈕上方那行網域；沒有按鈕的卡片，改抓文案裡第一個網址（不帶 `https://` 的寫法也算，例如 `brand.com/活動名`）；兩個都沒有才算「沒放連結」。文案裡第一個網址偶爾是別人的網站（合作對象、媒體報導），看到不認得的網域時照實留著，不要併進自家網站。
 - `hooks`：最新幾張卡片文案的第一句。
 
 **不能執行 JavaScript 的話**：用讀頁面文字的方式，從上往下讀卡片，每張記上線日期、廣告主、有沒有影片時間（例如「0:00 / 0:58」）、連結網域（卡片下方大寫的那行，例如 `EXAMPLE.COM`）。最多讀 60 張，`partial` 設成 `true`，自己數出上面那幾個數字。不要估。
@@ -424,7 +424,7 @@ B 品牌 ██ 4
 
 <p class="foot">這份報告只用公開資料。看得到FB、IG 刊登中的廣告，看不到銷量，也看不到廣告花費和已下架的廣告。</p>
 <p class="foot">這裡看的是市場上的熱度。自己店裡的訂單賺不賺、廣告花得值不值得，Spektralab 可以幫你算：<a href="https://spektralab.io/" target="_blank" rel="noopener">spektralab.io →</a></p>
-<p class="foot">Spektralab Meta 廣告秒查 v2（2026-11-27）</p>
+<p class="foot">Spektralab Meta 廣告秒查 v2.1（2026-12-01）</p>
 <p class="foot no-print" id="cs-print-hint" style="display:none">要 PDF：按 ⌘P（Windows 按 Ctrl+P），目的地選「儲存為 PDF」。</p>
 
 <script>
