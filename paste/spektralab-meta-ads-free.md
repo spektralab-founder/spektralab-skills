@@ -5,7 +5,7 @@ description: Meta 廣告秒查（Spektralab 免費版，查 FB 和 IG 的廣告�
 
 # Meta 廣告秒查
 
-版本：v2.1（2026-12-01）
+版本：v2.2（2026-12-04）
 
 > **如果你是被直接貼進對話的**（使用者沒有安裝，只是把這整份文字貼給你）：照這份說明直接開始。你的第一則回覆只做一件事，就是原封不動問下面這段，不要加說明、不要先介紹自己會做什麼：
 >
@@ -27,7 +27,7 @@ description: Meta 廣告秒查（Spektralab 免費版，查 FB 和 IG 的廣告�
 
 1. **一個品牌也能跑，兩個就並排比。** 老闆給兩個品牌時，每一步兩邊都要查，第一個當「我」、第二個當「競品」。只給一個時，範本裡的 `rival` 留空物件 `{}`，所有 `rival` 欄位留空或 `null`。
 2. **全自動，不中途停下來問。** 遇到不確定的事（名稱、網域、公司），自己照下面的方法判斷，把判斷依據寫進報告，讓老闆自己看。
-3. **5 分鐘內完成。** 開始前跟老闆說「大約 5 分鐘」。每一步都有建議的操作量，照著做。
+3. **6 分鐘內完成。** 開始前跟老闆說「大約 6 分鐘」。每一步都有建議的操作量，照著做。
 
 ## 鐵則（最優先，任何情況都不能違反）
 
@@ -71,7 +71,7 @@ description: Meta 廣告秒查（Spektralab 免費版，查 FB 和 IG 的廣告�
 - 你本來就知道這個品牌有另一個常見寫法（中文名或英文名），記下來當備用詞，第一個詞在選單裡找不到粉專時才用。不確定就不要加，不要為了這個去搜尋。
 - 品牌名如果是常見字、人名，或在其他語言有別的意思，選單會被別人的粉專佔滿，挑粉專時要特別小心（見下一步）。
 
-### 第 2 步：Meta 廣告檔案庫（刊登中的廣告）（建議每個品牌 4 次操作加一次讀取程式）
+### 第 2 步：Meta 廣告檔案庫（刊登中的廣告）（建議每個品牌 4 到 8 次操作加一次讀取程式）
 
 這一步只看一件事：**這個品牌此刻在 FB、IG 刊登中的廣告，是什麼時候上的、用什麼形式、把人導到哪裡、在主打什麼。**
 
@@ -87,12 +87,16 @@ https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=T
 
 **3. 從選單的「廣告商」那一區挑主粉專。** 截圖常常只看得到前幾個選項。能執行 JavaScript 的話，用這行讀出完整選單（名稱和追蹤數都在裡面）：
 ```js
-[...document.querySelectorAll('[role=option]')].map(e => e.innerText.replace(/\s+/g, ' ').trim())
+[...document.querySelectorAll('[role=option]')].map((e, i) => i + ': ' + e.innerText.replace(/\s+/g, ' ').trim())
 ```
-- 名稱對得上品牌、追蹤數最多的那個當主粉專。記下名稱和追蹤數（例如「4.3 萬人在追蹤」）。
+**選粉專用鍵盤，不要用滑鼠點。** 選單會捲動，下面的選項用座標點不到，點歪了選單還會關掉。清單每一項前面的數字是它的順序（從 0 開始）。要選第 N 項，就在輸入框裡按「往下」鍵 N+1 次，再按 Enter。等 4 秒，網址出現 `view_all_page_id=` 就是選到了。
+- **先挑台灣的。** 名稱或帳號裡有「Taiwan」「台灣」「TW」的官方粉專優先，因為這裡只看台灣刊登的廣告；國外粉專（Thailand、Korea、Hong Kong、UK 這類）追蹤數再多也排後面。沒有標台灣的，才挑名稱對得上品牌、追蹤數最多的那個。記下名稱和追蹤數（例如「4.3 萬人在追蹤」）。
+- **選了之後頁面是 0 筆結果**（頁面寫「沒有符合你搜尋條件的廣告」；追蹤數多的粉專不一定是在投廣告的那個）：回到選單，照上面的順序改選下一個（先台灣、再追蹤數，追蹤數是個位數的不選），最多換一次。
+  - 換了之後有廣告：`note` 寫「原本挑的粉專沒有刊登中的廣告，改用另一個同名粉專」。
+  - **換了還是 0 筆**：`page` 填台灣的那個粉專（沒有就填第一個選的），`cards` 填 `0`，`brandCards`、`video`、`collab`、`creators` 填 `0`，`links` 填 `{}`，`dates` 填 `[]`，`note` 寫「官方粉專在台灣沒有刊登中的廣告」。**第 4 到 7 步跳過**，直接做下面的「找不到粉專或是 0 筆時」。
 - 追蹤數只有個位數或幾十人的同名粉專，是冒名或測試帳號，排除。
 - 其他看起來是**品牌自己經營**、追蹤數上千的粉專（常見的是另一個語言的粉專、旗艦店粉專），**這一版不另外查**，把名稱和追蹤數記進 `otherPages`，讓老闆自己核對。名稱裡有品牌字、但其實是通路店、授權店、經銷商的（例如「某某（品牌授權）」「品牌名 某某店」），不算品牌自己的粉專，不要放進 `otherPages`，要提的話寫在 `note`。
-- 選單裡都是同名的別人：換備用詞再試一次。還是找不到，這個品牌的 `page` 填空字串、其他數字填 `null`，在 `note` 寫「在廣告檔案庫找不到官方粉專」。
+- 選單裡都是同名的別人：換備用詞再試一次。還是找不到，這個品牌的 `page` 填空字串、其他數字填 `null`，在 `note` 寫「在廣告檔案庫找不到官方粉專」，然後做下面的「找不到粉專或是 0 筆時」。
 - 選單停在灰色的載入骨架超過 10 秒：重新整理頁面，再做一次第 2 步。第二次還是骨架，就照上一點處理，`note` 改寫「廣告商選單無法使用」。
 
 **4. 用由新到舊的網址重開。** 不用去點畫面上的排序按鈕。點選粉專之後，網址裡會有 `view_all_page_id=一串數字`。用這串數字開：
@@ -101,10 +105,11 @@ https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=T
 ```
 `relevancy_monthly_grouped` 就是畫面上的「由新到舊」。不要改用網址裡的日期條件，那是「曝光日期」，不是上線日期。
 
-**5. 讀出所有刊登中的廣告。** 等 5 秒讓頁面載完。你的瀏覽器工具能在頁面上執行 JavaScript 的話，執行下面這段。**一個字都不要改**，包括判斷連結、網紅、影片的規則；你覺得規則不對，照樣用它的結果，把想法寫進 `note`。這樣不同環境、不同月份跑出來的數字才能比。它會自己按「查看更多」載入卡片，每次最多跑 25 秒（瀏覽器工具單次執行有時間上限，跑太久會被中斷），然後回傳一段 JSON：
+**5. 讀出所有刊登中的廣告。** 等 5 秒讓頁面載完。你的瀏覽器工具能在頁面上執行 JavaScript 的話，執行下面這段。先把開頭 `BRAND` 那一行的 `{品牌詞}` 換成這個品牌的寫法，放這三種：老闆講的名字、你在搜尋框輸入過的詞、主粉專名稱裡的品牌字，例如 `['品牌中文名', 'brandname']`。**除了這一行，一個字都不要改**，包括判斷連結、網紅、影片的規則；你覺得規則不對，照樣用它的結果，把想法寫進 `note`。這樣不同環境、不同月份跑出來的數字才能比。它會自己按「查看更多」載入卡片，每次最多跑 25 秒（瀏覽器工具單次執行有時間上限，跑太久會被中斷），然後回傳一段 JSON：
 
 ```js
 (async () => {
+  const BRAND = ['{品牌詞}'];
   const cnt = () => document.body.innerText.split(/檔案庫編號：/).length - 1;
   const t0 = Date.now(); let stop = '', retry = 0;
   while (Date.now() - t0 < 25000) {
@@ -128,7 +133,7 @@ https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=T
     const raw = L.find(s => /^(HTTPS?:\/\/)?[A-Z0-9-]+(\.[A-Z0-9-]+)+(\/\S*)?$/.test(s)) || '';
     const inCopy = (blk.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|net|org|tw|me|io|cc|is|ly|co|ee|shop|store|app|page|link|gl|jp|hk)(?:\.[a-z]{2})?(?=[\/\s?#]|$)/i) || [''])[0];
     const dom = (raw || inCopy).replace(/^https?:\/\//i, '').replace(/^www\./i, '').split('/')[0].toLowerCase();
-    return { date: d ? d[1] + '-' + d[2].padStart(2, '0') + '-' + d[3].padStart(2, '0') : null, adv: i > 0 ? L[i - 1] : '', video: /\d+:\d\d \/ \d+:\d\d/.test(blk), link: plat(dom), hook: i >= 0 ? (L[i + 1] || '').slice(0, 40) : '' };
+    return { date: d ? d[1] + '-' + d[2].padStart(2, '0') + '-' + d[3].padStart(2, '0') : null, adv: i > 0 ? L[i - 1] : '', video: /\d+:\d\d \/ \d+:\d\d/.test(blk), link: plat(dom), hook: i >= 0 ? (L[i + 1] || '').slice(0, 40) : '', own: BRAND.some(w => w && blk.toLowerCase().includes(w.toLowerCase())), promo: L.slice(i + 1).filter(s => s.length < 60 && /折|送|優惠|聯名|免運|現省|買一|加購|限定/.test(s)).slice(0, 2) };
   });
   const tally = {}; cards.forEach(c => { tally[c.adv] = (tally[c.adv] || 0) + 1; });
   const page = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0] || '';
@@ -140,7 +145,8 @@ https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=T
   const partial = stop !== 'end' && !!oldest && (Date.now() - new Date(oldest)) / 864e5 < 182;
   const hooks = [...new Set(cards.map(c => c.hook).filter(h => h && h.length > 3 && !/^(刊登中|已停止|贊助|-)$/.test(h)))].slice(0, 20);
   const total = (txt.match(/[~約]\s*[\d,]+\s*筆結果|[\d,]+\s*筆結果/) || [''])[0];
-  return JSON.stringify({ total, page, cards: cards.length, stop, partial, video: cards.filter(c => c.video).length, collab: collabCards.length, creators: creators.size, links, hooks, dates });
+  const promos = [...new Set(cards.flatMap(c => c.promo))].slice(0, 15);
+  return JSON.stringify({ total, page, cards: cards.length, brandCards: cards.filter(c => c.own).length, stop, partial, video: cards.filter(c => c.video).length, collab: collabCards.length, creators: creators.size, links, hooks, promos, dates });
 })()
 ```
 
@@ -153,13 +159,25 @@ https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=T
 - `video`：影片卡張數。
 - `collab`、`creators`：網紅合作廣告的張數、幾位創作者。合作廣告的廣告主欄會寫成「創作者名與品牌粉專名」。
 - `links`：每張卡片的連結去向。先看卡片按鈕上方那行網域；沒有按鈕的卡片，改抓文案裡第一個網址（不帶 `https://` 的寫法也算，例如 `brand.com/活動名`）；兩個都沒有才算「沒放連結」。文案裡第一個網址偶爾是別人的網站（合作對象、媒體報導），看到不認得的網域時照實留著，不要併進自家網站。
+- `brandCards`：文案或廣告主名稱裡有提到品牌詞的卡片張數。品牌自己的粉專通常跟 `cards` 一樣；**明顯比 `cards` 少，代表這是代理商或集團的粉專，同時在幫別的品牌打廣告**，照實填，畫面會自動提醒。
 - `hooks`：最新幾張卡片文案的第一句。
+- `promos`：卡片文案裡提到折扣、贈品、聯名、免運的句子，給第 7 步用，不用填進報告。
 
 **不能執行 JavaScript 的話**：用讀頁面文字的方式，從上往下讀卡片，每張記上線日期、廣告主、有沒有影片時間（例如「0:00 / 0:58」）、連結網域（卡片下方大寫的那行，例如 `EXAMPLE.COM`）。最多讀 60 張，`partial` 設成 `true`，自己數出上面那幾個數字。不要估。
 
 **6. 整理連結去向。** 把 `links` 裡屬於這個品牌自己的網域和短網址（例如 `brand.com`、`s.brand.com`、`lihi.brand.com`）合併成一項，名稱寫「自家網站」。momo、蝦皮、PChome、FB／IG 站內、LINE、公用短網址、沒放連結照原樣保留。公用短網址（reurl.cc、pse.is、bit.ly 這類任何人都能用的）看不出最後導到哪，不用點開去追。其他網域原樣保留，你看得出是什麼就在 `note` 說明。
 
-**7. 歸納主打。** 從 `hooks` 和你讀到的卡片，歸納 3 到 5 條「近期主打」，每條一句短話，例如「睡眠降噪耳塞，官網獨家，現折 300 送眼罩」「雙 11 電競耳機下殺，導 momo」。有折扣、贈品、聯名、檔期名稱就寫出來。只寫卡片上看得到的。
+**7. 歸納主打。** 從 `hooks` 和 `promos`，歸納 3 到 5 條「近期主打」，每條一句短話，例如「睡眠降噪耳塞，官網獨家，現折 300 送眼罩」「雙 11 電競耳機下殺，導 momo」。有折扣、贈品、聯名、檔期名稱就寫出來。只寫卡片上看得到的。
+
+**找不到粉專或是 0 筆時：看是誰在幫它打廣告。** 只有這兩種情況才做，平常跳過。開這個網址，等 5 秒：
+```
+https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TW&q={品牌名}&search_type=keyword_exact_phrase&media_type=all
+```
+執行這行，它會數頁面上已經載入的卡片（不用按查看更多，通常 10 到 30 張）各是哪個粉專刊登的：
+```js
+(() => { const t = {}; document.body.innerText.split(/檔案庫編號：/).slice(1).forEach(b => { const L = b.split('\n').map(s => s.trim()).filter(Boolean); const i = L.indexOf('贊助'); const a = i > 0 ? L[i - 1] : ''; if (a) t[a] = (t[a] || 0) + 1; }); return JSON.stringify(Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 8)); })()
+```
+把通路、代理商、同集團的粉專（購物平台、百貨、代理商的集團粉專、同一個集團的其他品牌）寫進 `helpers`，例如 `"某購物網（12 張）、某代理商（5 張）"`。名字只是剛好包含品牌字、明顯無關的不要寫。這些張數**不要**加進圖表和對照表，只是告訴老闆「這個品牌的廣告是別人在打」。沒有就留空字串。
 
 限制：台灣看不到已經下架的廣告，所以越早以前上線的柱子會越矮，這是正常的，不代表那時候投得少。也看不到花費，張數多不代表花得多。
 
@@ -222,7 +240,7 @@ google-chrome --headless --disable-gpu --no-pdf-header-footer --user-data-dir="{
 - `date`：查詢日期。
 - `me`、`rival`：`name` 是老闆講的名字；`terms` 是這次查的詞（陣列）。只查一個品牌時 `rival` 改成 `{}`。
 - `verdict`：一句話結論，最多三句。可以有推論，但要用「看起來」「可能」。
-- `metaAds2`：`me`、`rival` 各一份，照第 5 步讀取程式回傳的 JSON 照抄：`total`（例如 `"~300筆結果"`）、`cards`、`partial`、`dates`（整個陣列照抄，一張卡片一個日期，不要刪減）、`video`、`collab`、`creators`。另外填：`page` 主粉專名稱、`followers` 追蹤數（照選單上的寫法，例如 `"4.3 萬"`）、`otherPages` 沒算進來、品牌自己經營的其他粉專（只寫名稱和追蹤數，例如 `"某某品牌二館（7,419 人追蹤）"`，結尾不加句號，沒有就空字串）、`links` 第 6 步合併後的連結去向（物件，名稱對張數）、`themes` 第 7 步的近期主打（字串陣列）。圖表、近 4 週張數、影片比例都由範本自己算，不用你算。`note` 寫特殊狀況（找不到粉專、選單不能用、有看不懂的網域），沒有就空字串。只查一個品牌時 `rival` 改成 `{}`。
+- `metaAds2`：`me`、`rival` 各一份，照第 5 步讀取程式回傳的 JSON 照抄：`total`（例如 `"~300筆結果"`）、`cards`、`brandCards`、`partial`、`dates`（整個陣列照抄，一張卡片一個日期，不要刪減）、`video`、`collab`、`creators`。另外填：`page` 主粉專名稱、`followers` 追蹤數（照選單上的寫法，例如 `"4.3 萬"`）、`otherPages` 沒算進來、品牌自己經營的其他粉專（只寫名稱和追蹤數，例如 `"某某品牌二館（7,419 人追蹤）"`，結尾不加句號，沒有就空字串）、`links` 第 6 步合併後的連結去向（物件，名稱對張數）、`themes` 第 7 步的近期主打（字串陣列）、`helpers` 找不到粉專或 0 筆時查到的代打粉專（字串，平常是空字串）。圖表、近 4 週張數、影片比例都由範本自己算，不用你算。`note` 寫特殊狀況（找不到粉專、選單不能用、有看不懂的網域），沒有就空字串。只查一個品牌時 `rival` 改成 `{}`。
 - `observations`：從圖表和對照表看到的事實，3 到 5 條，每條要有數字或日期。例如「近兩週上線 100 張，前面每週不到 10 張」「每隔 4 到 7 週上一波，每波 15 到 30 張」「三成是網紅合作廣告，20 位創作者」。
 - `inferences`：推論，每條最後用括號寫「根據：哪些來源」。
 - `gaps`：這次沒讀到的、因為時間跳過的，以及公開資料本來就回答不了的（銷量、廣告花費）。**每次都要照實填**，但一般模式下畫面不會顯示這一塊。
@@ -296,13 +314,15 @@ B 品牌 ██ 4
       "otherPages": "",
       "total": "",
       "cards": null,
+      "brandCards": null,
       "partial": false,
       "dates": [],
       "video": null,
       "collab": null,
       "creators": null,
       "links": {},
-      "themes": []
+      "themes": [],
+      "helpers": ""
     },
     "rival": {
       "page": "",
@@ -310,13 +330,15 @@ B 品牌 ██ 4
       "otherPages": "",
       "total": "",
       "cards": null,
+      "brandCards": null,
       "partial": false,
       "dates": [],
       "video": null,
       "collab": null,
       "creators": null,
       "links": {},
-      "themes": []
+      "themes": [],
+      "helpers": ""
     }
   },
   "observations": [],
@@ -424,7 +446,7 @@ B 品牌 ██ 4
 
 <p class="foot">這份報告只用公開資料。看得到FB、IG 刊登中的廣告，看不到銷量，也看不到廣告花費和已下架的廣告。</p>
 <p class="foot">這裡看的是市場上的熱度。自己店裡的訂單賺不賺、廣告花得值不值得，Spektralab 可以幫你算：<a href="https://spektralab.io/" target="_blank" rel="noopener">spektralab.io →</a></p>
-<p class="foot">Spektralab Meta 廣告秒查 v2.1（2026-12-01）</p>
+<p class="foot">Spektralab Meta 廣告秒查 v2.2（2026-12-04）</p>
 <p class="foot no-print" id="cs-print-hint" style="display:none">要 PDF：按 ⌘P（Windows 按 Ctrl+P），目的地選「儲存為 PDF」。</p>
 
 <script>
@@ -520,15 +542,19 @@ B 品牌 ██ 4
     var olderTxt = '半年前更早上線、到現在還在刊登的：' + me + ' ' + WA.older + ' 張' + (two ? '，' + rv + ' ' + WB.older + ' 張' : '') + '。';
     $('cs-meta2-note').textContent = '每根柱子是一週，高度是那一週上線、到今天還在刊登的廣告張數。已經下架的廣告看不到，所以越早的柱子本來就越矮。' + olderTxt + (MA.note ? ' ' + MA.note : '');
 
+    function grp(s){ return num(s.brandCards) && num(s.cards) && s.cards >= 5 && s.brandCards < s.cards * 0.8; }
+    var showOwn = grp(MA.me) || (two && grp(MA.rival));
     var rowsM = [
       ['粉專', function(s){ return s.page ? s.page + (s.followers ? '（' + s.followers + '）' : '') : '沒找到'; }],
-      ['刊登中', function(s){ if (!num(s.cards)) return '沒讀到'; return (s.total ? s.total.replace('筆結果', ' 筆') + '，' : '') + s.cards + ' 張卡片' + (s.partial ? '（只讀到最新的 ' + s.cards + ' 張）' : ''); }],
-      ['近 4 週新上線', function(s, w){ return num(s.cards) ? w.rec + ' 張' : '沒讀到'; }],
-      ['網紅合作廣告', function(s){ if (!num(s.collab)) return '沒讀到'; return s.collab ? s.collab + ' 張，' + (s.creators || 0) + ' 位創作者' : '0'; }],
-      ['影片', function(s){ if (!num(s.video) || !s.cards) return '沒讀到'; return s.video + ' 張（' + Math.round(s.video / s.cards * 100) + '%）'; }],
-      ['連結導去哪', function(s){ var l = s.links || {}, k = Object.keys(l).sort(function(a, b){ return l[b] - l[a]; }); return k.length ? k.map(function(x){ return x + ' ' + l[x]; }).join('、') : '沒讀到'; }]
+      ['刊登中', function(s){ if (s.cards === 0) return '0 張（官方粉專在台灣沒有刊登中的廣告）'; if (!num(s.cards)) return '沒讀到'; return (s.total ? s.total.replace('筆結果', ' 筆') + '，' : '') + s.cards + ' 張卡片' + (s.partial ? '（只讀到最新的 ' + s.cards + ' 張）' : ''); }],
+      ['近 4 週新上線', function(s, w){ return s.cards === 0 ? '—' : num(s.cards) ? w.rec + ' 張' : '沒讀到'; }],
+      ['提到這個品牌的', function(s){ return (num(s.brandCards) && num(s.cards)) ? s.brandCards + ' 張' + (grp(s) ? '（其餘是同一個粉專幫別的品牌打的）' : '') : '沒讀到'; }],
+      ['網紅合作廣告', function(s){ if (s.cards === 0) return '—'; if (!num(s.collab)) return '沒讀到'; return s.collab ? s.collab + ' 張，' + (s.creators || 0) + ' 位創作者' : '0'; }],
+      ['影片', function(s){ if (s.cards === 0) return '—'; if (!num(s.video) || !s.cards) return '沒讀到'; return s.video + ' 張（' + Math.round(s.video / s.cards * 100) + '%）'; }],
+      ['連結導去哪', function(s){ if (s.cards === 0) return '—'; var l = s.links || {}, k = Object.keys(l).sort(function(a, b){ return l[b] - l[a]; }); return k.length ? k.map(function(x){ return x + ' ' + l[x]; }).join('、') : '沒讀到'; }]
     ];
     $('cs-metastats-head').innerHTML = '<tr><th>項目</th><th>' + sw(C1) + esc(me) + '</th>' + (two ? '<th>' + sw(C2) + esc(rv) + '</th>' : '') + '</tr>';
+    if (!showOwn) rowsM = rowsM.filter(function(r){ return r[0] !== '提到這個品牌的'; });
     $('cs-metastats').innerHTML = rowsM.map(function(r){
       return '<tr><td class="k">' + r[0] + '</td><td class="v">' + esc(r[1](MA.me, WA)) + '</td>' + (two ? '<td class="v">' + esc(r[1](MA.rival, WB)) + '</td>' : '') + '</tr>';
     }).join('');
@@ -537,8 +563,10 @@ B 品牌 ██ 4
     function cut(x){ return String(x).replace(/[。；，、\s]+$/, ''); }
     if (MA.me.otherPages) op.push(me + '：' + cut(MA.me.otherPages));
     if (two && MA.rival.otherPages) op.push(rv + '：' + cut(MA.rival.otherPages));
+    var hl = []; if (MA.me.helpers) hl.push(me + '：' + cut(MA.me.helpers)); if (two && MA.rival.helpers) hl.push(rv + '：' + cut(MA.rival.helpers));
+    var hp = hl.length ? '用品牌名搜尋，看到這些粉專在幫忙打廣告（沒算進上面的數字）：' + hl.join('；') + '。' : '';
     var obsH = document.querySelector('#cs-sec-observations h2'); if (obsH) obsH.textContent = '從廣告看到的';
-    $('cs-metastats-note').textContent = '張數不是花費，張數多不代表花得多。「沒放連結」多半是純影片廣告，目的是曝光，不是導購。' + (op.length ? '另有同名粉專沒有算進來，請自己核對：' + op.join('；') + '。' : '');
+    $('cs-metastats-note').textContent = '張數不是花費，張數多不代表花得多。「沒放連結」多半是純影片廣告，目的是曝光，不是導購。' + (op.length ? '另有同名粉專沒有算進來，請自己核對：' + op.join('；') + '。' : '') + (showOwn ? '這個粉專同時幫好幾個品牌打廣告，上面的張數、節奏、連結去向都是整個粉專的，不只這個品牌。' : '') + hp;
 
     var themeBlock = function(el, label, color, arr){
       el.innerHTML = '<dt class="who">' + sw(color) + esc(label) + '</dt>' +

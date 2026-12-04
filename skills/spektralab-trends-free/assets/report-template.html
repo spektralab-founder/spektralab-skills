@@ -107,7 +107,7 @@
     <thead id="cs-yearly-head"></thead>
     <tbody id="cs-yearly"></tbody>
   </table>
-  <p class="note">由上面的逐週數字自動算出。不滿一年的年份只算有資料的那幾週。</p>
+  <p class="note" id="cs-yearly-note">由上面的逐週數字自動算出。不滿一年的年份只算有資料的那幾週。</p>
 </section>
 
 <section class="card" id="cs-sec-observations">
@@ -138,7 +138,7 @@
 
 <p class="foot">這份報告只用公開資料。看得到搜尋聲量，看不到銷量。</p>
 <p class="foot">這裡看的是市場上的熱度。自己店裡的訂單賺不賺、廣告花得值不值得，Spektralab 可以幫你算：<a href="https://spektralab.io/" target="_blank" rel="noopener">spektralab.io →</a></p>
-<p class="foot">Spektralab 搜尋趨勢秒查 v2.4（2026-11-27）</p>
+<p class="foot">Spektralab 搜尋趨勢秒查 v2.5（2026-12-04）</p>
 <p class="foot no-print" id="cs-print-hint" style="display:none">要 PDF：按 ⌘P（Windows 按 Ctrl+P），目的地選「儲存為 PDF」。</p>
 
 <script>
@@ -233,10 +233,13 @@
       }
       function avg(arr){ return arr.length ? arr.reduce(function(s, v){ return s + v; }, 0) / arr.length : null; }
       function f(v){ return v === null ? '沒讀到' : (Math.round(v * 10) / 10); }
+      function zs(arr){ var v = arr.filter(num); return v.length ? v.filter(function(x){ return x === 0; }).length / v.length : 0; }
+      var thin = zs(a) > 0.7 || zs(b) > 0.7;
+      if (thin && two && $('cs-yearly-note')) $('cs-yearly-note').textContent += '有一邊超過七成的週是 0，搜尋量太小，算倍數會誤導，所以不比。';
       $('cs-yearly-head').innerHTML = '<tr><th>年份</th><th>' + sw(C1) + esc(me) + '</th>' + (two ? '<th>' + sw(C2) + esc(rv) + '</th><th>' + esc(me) + ' 是 ' + esc(rv) + ' 的幾倍</th>' : '') + '</tr>';
       $('cs-yearly').innerHTML = order.map(function(yr){
         var A = avg(by[yr].a), B2 = avg(by[yr].b), part = by[yr].w < 50 ? '<span class="weak">（' + by[yr].w + ' 週）</span>' : '';
-        var ratio = (A !== null && B2) ? (Math.round(A / B2 * 10) / 10) + ' 倍' : '—';
+        var ratio = thin ? '量太小，不比' : (A !== null && B2) ? (Math.round(A / B2 * 10) / 10) + ' 倍' : '—';
         return '<tr><td class="k">' + yr + ' ' + part + '</td><td class="v">' + f(A) + '</td>' + (two ? '<td class="v">' + f(B2) + '</td><td>' + ratio + '</td>' : '') + '</tr>';
       }).join('');
     })(D.trendsLong);

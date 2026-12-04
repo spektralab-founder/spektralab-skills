@@ -30,13 +30,15 @@
       "otherPages": "",
       "total": "",
       "cards": null,
+      "brandCards": null,
       "partial": false,
       "dates": [],
       "video": null,
       "collab": null,
       "creators": null,
       "links": {},
-      "themes": []
+      "themes": [],
+      "helpers": ""
     },
     "rival": {
       "page": "",
@@ -44,13 +46,15 @@
       "otherPages": "",
       "total": "",
       "cards": null,
+      "brandCards": null,
       "partial": false,
       "dates": [],
       "video": null,
       "collab": null,
       "creators": null,
       "links": {},
-      "themes": []
+      "themes": [],
+      "helpers": ""
     }
   },
   "observations": [],
@@ -158,7 +162,7 @@
 
 <p class="foot">這份報告只用公開資料。看得到FB、IG 刊登中的廣告，看不到銷量，也看不到廣告花費和已下架的廣告。</p>
 <p class="foot">這裡看的是市場上的熱度。自己店裡的訂單賺不賺、廣告花得值不值得，Spektralab 可以幫你算：<a href="https://spektralab.io/" target="_blank" rel="noopener">spektralab.io →</a></p>
-<p class="foot">Spektralab Meta 廣告秒查 v2.1（2026-12-01）</p>
+<p class="foot">Spektralab Meta 廣告秒查 v2.2（2026-12-04）</p>
 <p class="foot no-print" id="cs-print-hint" style="display:none">要 PDF：按 ⌘P（Windows 按 Ctrl+P），目的地選「儲存為 PDF」。</p>
 
 <script>
@@ -254,15 +258,19 @@
     var olderTxt = '半年前更早上線、到現在還在刊登的：' + me + ' ' + WA.older + ' 張' + (two ? '，' + rv + ' ' + WB.older + ' 張' : '') + '。';
     $('cs-meta2-note').textContent = '每根柱子是一週，高度是那一週上線、到今天還在刊登的廣告張數。已經下架的廣告看不到，所以越早的柱子本來就越矮。' + olderTxt + (MA.note ? ' ' + MA.note : '');
 
+    function grp(s){ return num(s.brandCards) && num(s.cards) && s.cards >= 5 && s.brandCards < s.cards * 0.8; }
+    var showOwn = grp(MA.me) || (two && grp(MA.rival));
     var rowsM = [
       ['粉專', function(s){ return s.page ? s.page + (s.followers ? '（' + s.followers + '）' : '') : '沒找到'; }],
-      ['刊登中', function(s){ if (!num(s.cards)) return '沒讀到'; return (s.total ? s.total.replace('筆結果', ' 筆') + '，' : '') + s.cards + ' 張卡片' + (s.partial ? '（只讀到最新的 ' + s.cards + ' 張）' : ''); }],
-      ['近 4 週新上線', function(s, w){ return num(s.cards) ? w.rec + ' 張' : '沒讀到'; }],
-      ['網紅合作廣告', function(s){ if (!num(s.collab)) return '沒讀到'; return s.collab ? s.collab + ' 張，' + (s.creators || 0) + ' 位創作者' : '0'; }],
-      ['影片', function(s){ if (!num(s.video) || !s.cards) return '沒讀到'; return s.video + ' 張（' + Math.round(s.video / s.cards * 100) + '%）'; }],
-      ['連結導去哪', function(s){ var l = s.links || {}, k = Object.keys(l).sort(function(a, b){ return l[b] - l[a]; }); return k.length ? k.map(function(x){ return x + ' ' + l[x]; }).join('、') : '沒讀到'; }]
+      ['刊登中', function(s){ if (s.cards === 0) return '0 張（官方粉專在台灣沒有刊登中的廣告）'; if (!num(s.cards)) return '沒讀到'; return (s.total ? s.total.replace('筆結果', ' 筆') + '，' : '') + s.cards + ' 張卡片' + (s.partial ? '（只讀到最新的 ' + s.cards + ' 張）' : ''); }],
+      ['近 4 週新上線', function(s, w){ return s.cards === 0 ? '—' : num(s.cards) ? w.rec + ' 張' : '沒讀到'; }],
+      ['提到這個品牌的', function(s){ return (num(s.brandCards) && num(s.cards)) ? s.brandCards + ' 張' + (grp(s) ? '（其餘是同一個粉專幫別的品牌打的）' : '') : '沒讀到'; }],
+      ['網紅合作廣告', function(s){ if (s.cards === 0) return '—'; if (!num(s.collab)) return '沒讀到'; return s.collab ? s.collab + ' 張，' + (s.creators || 0) + ' 位創作者' : '0'; }],
+      ['影片', function(s){ if (s.cards === 0) return '—'; if (!num(s.video) || !s.cards) return '沒讀到'; return s.video + ' 張（' + Math.round(s.video / s.cards * 100) + '%）'; }],
+      ['連結導去哪', function(s){ if (s.cards === 0) return '—'; var l = s.links || {}, k = Object.keys(l).sort(function(a, b){ return l[b] - l[a]; }); return k.length ? k.map(function(x){ return x + ' ' + l[x]; }).join('、') : '沒讀到'; }]
     ];
     $('cs-metastats-head').innerHTML = '<tr><th>項目</th><th>' + sw(C1) + esc(me) + '</th>' + (two ? '<th>' + sw(C2) + esc(rv) + '</th>' : '') + '</tr>';
+    if (!showOwn) rowsM = rowsM.filter(function(r){ return r[0] !== '提到這個品牌的'; });
     $('cs-metastats').innerHTML = rowsM.map(function(r){
       return '<tr><td class="k">' + r[0] + '</td><td class="v">' + esc(r[1](MA.me, WA)) + '</td>' + (two ? '<td class="v">' + esc(r[1](MA.rival, WB)) + '</td>' : '') + '</tr>';
     }).join('');
@@ -271,8 +279,10 @@
     function cut(x){ return String(x).replace(/[。；，、\s]+$/, ''); }
     if (MA.me.otherPages) op.push(me + '：' + cut(MA.me.otherPages));
     if (two && MA.rival.otherPages) op.push(rv + '：' + cut(MA.rival.otherPages));
+    var hl = []; if (MA.me.helpers) hl.push(me + '：' + cut(MA.me.helpers)); if (two && MA.rival.helpers) hl.push(rv + '：' + cut(MA.rival.helpers));
+    var hp = hl.length ? '用品牌名搜尋，看到這些粉專在幫忙打廣告（沒算進上面的數字）：' + hl.join('；') + '。' : '';
     var obsH = document.querySelector('#cs-sec-observations h2'); if (obsH) obsH.textContent = '從廣告看到的';
-    $('cs-metastats-note').textContent = '張數不是花費，張數多不代表花得多。「沒放連結」多半是純影片廣告，目的是曝光，不是導購。' + (op.length ? '另有同名粉專沒有算進來，請自己核對：' + op.join('；') + '。' : '');
+    $('cs-metastats-note').textContent = '張數不是花費，張數多不代表花得多。「沒放連結」多半是純影片廣告，目的是曝光，不是導購。' + (op.length ? '另有同名粉專沒有算進來，請自己核對：' + op.join('；') + '。' : '') + (showOwn ? '這個粉專同時幫好幾個品牌打廣告，上面的張數、節奏、連結去向都是整個粉專的，不只這個品牌。' : '') + hp;
 
     var themeBlock = function(el, label, color, arr){
       el.innerHTML = '<dt class="who">' + sw(color) + esc(label) + '</dt>' +

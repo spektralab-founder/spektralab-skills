@@ -5,7 +5,7 @@ description: Google 廣告秒查（Spektralab 免費版）。輸入一個品牌�
 
 # Google 廣告秒查
 
-版本：v3.1（2026-12-01）
+版本：v4（2026-12-04）
 
 > **如果你是被直接貼進對話的**（使用者沒有安裝，只是把這整份文字貼給你）：照這份說明直接開始。你的第一則回覆只做一件事，就是原封不動問下面這段，不要加說明、不要先介紹自己會做什麼：
 >
@@ -27,7 +27,7 @@ description: Google 廣告秒查（Spektralab 免費版）。輸入一個品牌�
 
 1. **一個品牌也能跑，兩個就並排比。** 老闆給兩個品牌時，每一步兩邊都要查，第一個當「我」、第二個當「競品」。只給一個時，範本裡的 `rival` 留空物件 `{}`，所有 `rival` 欄位留空或 `null`。
 2. **全自動，不中途停下來問。** 遇到不確定的事（名稱、網域、公司），自己照下面的方法判斷，把判斷依據寫進報告，讓老闆自己看。
-3. **6 分鐘內完成。** 開始前跟老闆說「大約 6 分鐘」。每一步都有建議的操作量，照著做。
+3. **8 分鐘內完成。** 開始前跟老闆說「大約 8 分鐘」。每一步都有建議的操作量，照著做。
 
 ## 鐵則（最優先，任何情況都不能違反）
 
@@ -65,13 +65,14 @@ description: Google 廣告秒查（Spektralab 免費版）。輸入一個品牌�
 
 ### 第 1 步：決定要輸入的詞（不用上網查）
 
-這支只看 Google 廣告，**不用上網查品牌資料，不用找官網**。直接決定要在廣告資訊公開中心輸入哪些詞：
+這支只看 Google 廣告，**不用上網查品牌資料，不用找官網**。直接決定要在廣告資訊公開中心輸入哪兩個詞：
 
-- **用英文名或拼音。** 這裡的搜尋框只認網域和公司全名，中文品牌名幾乎都查不到（實測四個品牌，中文名全部是空的）。老闆講的是中文名，就換成你知道的英文名；不知道就用拼音試。
+- **中文名**：老闆講的中文品牌名。搜尋框會拿它去比對「廣告主」，也就是 Google 驗證過的公司名稱。台灣公司的名稱多半是中文，品牌名剛好在公司名裡的時候，這條路最準。
+- **英文名或拼音**：搜尋框會拿它去比對「網站」，也就是廣告連到的網域。老闆只講中文名，就用你知道的英文名；不知道就用拼音。
+- 品牌只有英文名，中文那個詞就跳過。品牌名很短或是常見字（例如三四個字母），清單會混進一堆別人的網域和公司，挑的時候要特別小心（見下一步）。
 - 你本來就知道另一種寫法（例如品牌英文全名、去掉空格的寫法），記下來當備用詞。不確定就不要加，不要為了這個去搜尋。
-- 品牌名很短或是常見字（例如三四個字母），建議清單會混進一堆別人的網域，挑網域時要特別小心（見下一步）。
 
-### 第 2 步：Google 廣告資訊公開中心（過去 12 個月）（建議每個品牌 4 次開頁、兩段程式加兩張截圖）
+### 第 2 步：Google 廣告資訊公開中心（過去 12 個月）（建議每個品牌 6 到 7 次開頁、三段程式，圖片載得出來再加兩張截圖）
 
 這一步只看一件事：**這個品牌過去一年在 Google（搜尋、YouTube）每個月投了多少廣告，是誰在投。**
 
@@ -81,28 +82,42 @@ https://adstransparency.google.com/?region=TW
 ```
 照鐵則檢查登入狀態：右上角有「登入」就代表沒登入，可以繼續。頁面右下角有時會跳出 Google 的意見問卷，不要點它。
 
-**2. 找品牌的網域。** 點標示「按廣告主名稱或網站搜尋」的輸入框，按 End 鍵再連按 15 次刪除鍵清空，輸入第 1 步的英文詞，**不要按 Enter**，等 4 秒。下拉清單有「廣告主」和「網站」兩區，看「網站」那一區。能執行 JavaScript 的話，用這行讀出完整清單：
+**2. 找這個品牌的廣告：兩條路都試。** 搜尋框打中文會比對「廣告主」（公司名稱），打英文會比對「網站」（網域）。兩個詞各打一次。
+
+每次的打法一樣：點標示「按廣告主名稱或網站搜尋」的輸入框，按 End 鍵再連按 15 次刪除鍵清空，輸入詞，**不要按 Enter**，等 4 秒。能執行 JavaScript 的話，用這行讀出下拉清單：
 ```js
 (() => { const t = document.body.innerText; const i = t.indexOf('廣告主\n所在地'); return t.slice(i, t.indexOf('顯示更多結果', i)); })()
 ```
+
+**先打中文名，看「廣告主」那一區。** 有公司名稱明顯就是這個品牌的（名稱裡有品牌的字，例如「某某品牌有限公司」「某某品牌股份有限公司台灣分公司」），記下公司名稱和後面的則數，然後執行這段進到它的廣告主頁。只把 `{公司名稱}` 換成清單上那個公司的完整名稱（照清單上的字，一個字都不要少），其他不要改：
+```js
+(async () => { const NAME = '{公司名稱}'; const c = [...document.querySelectorAll('div')].filter(e => e.childElementCount <= 6 && (e.innerText || '').includes(NAME) && /則廣告/.test(e.innerText || '') && (e.innerText || '').length < 120); const el = c[c.length - 1]; if (!el) return 'not found'; ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(t => el.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window }))); await new Promise(r => setTimeout(r, 4000)); return location.pathname; })()
+```
+回傳 `/advertiser/AR` 加一串數字，就是這家公司的廣告主頁路徑，記下來。名稱只是剛好包含品牌的字、明顯是別家公司的，不算。
+
+**再打英文名，看「網站」那一區。** 回到第 1 步的網址，照同樣的打法輸入英文詞：
 - 挑名稱對得上品牌的網域，台灣品牌優先挑 `.tw`、`.com.tw` 或明顯是台灣站的（例如 `tw-品牌.com`）。
 - 清單混進別人的網域很正常（實測打一個四個字母的品牌名，會跑出好幾個剛好包含那幾個字母的外國網域），名字只是剛好包含那幾個字母的都不算。
 - 清單裡有兩個以上都像是這個品牌的，挑最像主站的那個，其他寫進 `note`。
 - **用主網域查，不要帶子網域。** 品牌的商店在 `shop.品牌.com.tw` 這類子網域，也是查 `品牌.com.tw`：主網域的結果已經包含子網域，帶著 `shop.`、`www.` 去查反而會是 0。
-- **叫不出下拉清單**（點不到輸入框、打字沒反應、等 4 秒清單都沒出現）：不要卡在這裡，改直接試網域。用英文詞拼出這幾種寫法，一個一個開第 3 步的網域頁：`品牌.tw`、`品牌.com.tw`、`品牌.com`、`tw-品牌.com`、`品牌tw.com`。頁面寫「找不到」就換下一個。有廣告的網域都記下來，挑廣告主看起來是這個品牌（或它的台灣公司）、則數最多的那個，其他寫進 `note`，並註明「網域是試出來的，可能漏掉別的網域」。
-- 「網站」那一區是空的：換備用詞再試一次。還是空的，就照上一點試網域；都找不到，這個品牌的 `domain` 填空字串、數字都填 `null`，`note` 寫「在 Google 廣告資訊公開中心找不到這個品牌的網域，可能沒投 Google 廣告，也可能用的是別的網域」。
 
-**3. 打開網域頁確認：**
-```
-https://adstransparency.google.com/?region=TW&domain={網域}
-```
-等 5 秒。讀兩樣東西：「N 則廣告」（不限時間的總數）、下方卡片上的廣告主名稱（後面跟著「已驗證」）。廣告主是 Google 驗證過的公司全名，可能是品牌自己，也可能是代理商或經銷商，照實記。
+**遇到狀況時：**
+- **Google 的意見問卷蓋住畫面，打不進字**：不要點問卷。重新開一次第 1 步的網址再打。
+- **叫不出下拉清單**（點不到輸入框、打字沒反應、等 4 秒清單都沒出現）：不要卡在這裡，改直接試網域。用英文詞拼出這幾種寫法，一個一個開網域頁（`https://adstransparency.google.com/?region=TW&domain={網域}`）：`品牌.tw`、`品牌.com.tw`、`品牌.com`、`tw-品牌.com`、`品牌tw.com`。頁面寫「找不到」就換下一個。有廣告的網域都記下來，挑廣告主看起來是這個品牌（或它的台灣公司）、則數最多的那個，其他寫進 `note`，並註明「網域是試出來的，可能漏掉別的網域」。
+- **兩條路都沒有**：換備用詞各再試一次，再照上一點試網域。都找不到，這個品牌的 `domain` 填空字串、`via` 填 `"找不到"`、數字都填 `null`，`note` 寫「用品牌名和網域都找不到。可能沒投 Google 廣告，也可能是代理商或通路用自己的公司名義、導到自己的購物站在投，這種情況這裡查不到」。**不要為了找代理商去查別的網站**：代理商的購物站同時賣很多品牌，那裡的廣告則數不能算成這個品牌的。
 
-**4. 讀過去 12 個月。** 留在網域頁，執行下面這段。先把開頭兩個值換掉：`{網域}` 換成第 2 步挑的網域，`{今天}` 換成今天的日期（`YYYY-MM-DD`）。**除了這兩個值，一個字都不要改。** 它會在頁面裡一次開 4 個隱藏的小視窗，讀 12 個月的逐月則數、不限時間的總數，以及近 3 個月搜尋和 YouTube 各幾則：
+**3. 決定用哪一個當起點（`{起點}`），打開確認。**
+- 只找到廣告主：`{起點}` 是 `/advertiser/AR…?region=TW`（第 2 步記下的路徑後面加 `?region=TW`），`via` 填 `"廣告主頁"`。
+- 只找到網域：`{起點}` 是 `/?region=TW&domain={網域}`，`via` 填 `"網域"`。
+- 兩個都找到：兩頁都開一次，各讀「N 則廣告」（不限時間的總數）。**用則數比較多的那個**；一樣多就用廣告主頁。另一個的則數寫進 `note`，例如「從網域查是 63 則，從廣告主頁查也是 63 則」。兩邊差很多也照實寫，這代表有別的公司在幫這個網域打廣告，或這家公司把人導去別的網站。
+
+開起點那一頁（前面加 `https://adstransparency.google.com`），等 5 秒。讀兩樣東西：「N 則廣告」、廣告主名稱。網域頁的廣告主名稱在卡片上，後面跟著「已驗證」；廣告主頁的名稱就是頁面最上方那個公司名，讀取程式抓不到它，要你自己填進 `advertisers`。廣告主是 Google 驗證過的公司全名，可能是品牌自己，也可能是代理商或經銷商，照實記。
+
+**4. 讀過去 12 個月。** 留在起點那一頁，執行下面這段。先把開頭兩個值換掉：`{起點}` 換成第 3 步決定的起點（例如 `/?region=TW&domain=brand.com.tw` 或 `/advertiser/AR123…?region=TW`），`{今天}` 換成今天的日期（`YYYY-MM-DD`）。**除了這兩個值，一個字都不要改。** 它會在頁面裡一次開 3 個隱藏的小視窗、每批之間停一下，讀 12 個月的逐月則數、不限時間的總數，以及近 3 個月搜尋和 YouTube 各幾則：
 
 ```js
 (async () => {
-  const DOMAIN = '{網域}', TODAY = '{今天}';
+  const BASE = '{起點}', TODAY = '{今天}';
   const t0 = Date.now(), now = new Date(TODAY + 'T00:00:00Z'), iso = d => d.toISOString().slice(0, 10);
   const months = [];
   for (let i = 11; i >= 0; i--) {
@@ -114,11 +129,11 @@ https://adstransparency.google.com/?region=TW&domain={網域}
   jobs.push({ key: 'ALL', q: '' });
   ['SEARCH', 'YOUTUBE'].forEach(p => jobs.push({ key: p, q: `&platform=${p}&start-date=${months[9][0]}&end-date=${iso(now)}` }));
   window.__gaDone = window.__gaDone || {};
-  const done = window.__gaDone[DOMAIN] = window.__gaDone[DOMAIN] || {};
+  const done = window.__gaDone[BASE] = window.__gaDone[BASE] || {};
   const read = job => new Promise(res => {
     const f = document.createElement('iframe');
     f.style.cssText = 'position:fixed;left:-9999px;width:1200px;height:800px';
-    f.src = `/?region=TW&domain=${encodeURIComponent(DOMAIN)}${job.q}`;
+    f.src = BASE + job.q;
     document.body.appendChild(f);
     let n = 0;
     const iv = setInterval(() => {
@@ -129,13 +144,13 @@ https://adstransparency.google.com/?region=TW&domain={網域}
     }, 500);
   });
   const todo = jobs.filter(j => !(j.key in done));
-  for (let i = 0; i < todo.length && Date.now() - t0 < 16000; i += 4) await Promise.all(todo.slice(i, i + 4).map(read));
+  for (let i = 0; i < todo.length && Date.now() - t0 < 16000; i += 3) { await Promise.all(todo.slice(i, i + 3).map(read)); await new Promise(r => setTimeout(r, 2500)); }
   const left = jobs.filter(j => !(j.key in done)).map(j => j.key);
   const num = v => v == null ? null : Number(String(v).replace(/[~,]/g, ''));
   const ap = v => v != null && String(v).startsWith('~');
   const mk = months.map(m => m[0].slice(0, 7));
   return JSON.stringify({
-    domain: DOMAIN, stop: left.length ? 'time' : 'end', left,
+    base: BASE.split('?')[0] === '/' ? BASE.split('domain=')[1] : BASE.split('?')[0], stop: left.length ? 'time' : 'end', left,
     advertisers: [...new Set(document.body.innerText.match(/^.+(?=\n已驗證)/gm) || [])],
     labels: mk, monthly: mk.map(k => num(done[k])), monthlyApprox: mk.map(k => ap(done[k])),
     total: num(done.ALL), totalApprox: ap(done.ALL),
@@ -144,17 +159,19 @@ https://adstransparency.google.com/?region=TW&domain={網域}
 })()
 ```
 
-**回傳的 `stop` 是 `"time"` 時，代表這次沒讀完（`left` 列出還沒讀到的）：原封不動再執行一次**，已讀到的會留著，最多執行 4 次。執行時被工具中斷、沒拿到回傳值，等 10 秒再執行一次，不要重新整理頁面。4 次之後還在 `left` 裡的，那幾個值就是 `null`，照實填。
+**回傳的 `stop` 是 `"time"` 時，代表這次沒讀完（`left` 列出還沒讀到的）：原封不動再執行一次**，已讀到的會留著，最多執行 6 次。執行時被工具中斷、沒拿到回傳值，等 10 秒再執行一次，不要重新整理頁面。6 次之後還在 `left` 裡的，那幾個值就是 `null`，照實填。
 
-**Google 限制查詢次數時**：4 次之後還有月份留空，等 60 秒，再原封不動執行一次。頁面出現「請求過多」「Too Many Requests」或 429，就停手，不要再重試，越試會被限得越久。那幾格留 `null`，`note` 寫「Google 暫時限制查詢次數，某幾個月沒讀到，過一陣子重跑可補上」。
+**Google 限制查詢次數時**：6 次之後還有月份留空，等 60 秒，再原封不動執行一次。頁面出現「請求過多」「Too Many Requests」或 429，就停手，不要再重試，越試會被限得越久。那幾格留 `null`，`note` 寫「Google 暫時限制查詢次數，某幾個月沒讀到，過一陣子重跑可補上」。
 
-**不能執行 JavaScript 的話**：自己一個月一個月開網址（`&start-date=YYYY-MM-01&end-date=YYYY-MM-最後一天`，當月只到今天），每次等 5 秒讀「N 則廣告」。時間不夠就只讀最近 6 個月，前面的月份填 `null`。
+**被限流時頁面會說謊。** 剛才還開得了的廣告主頁或網域頁，突然顯示「找不到廣告主」「找不到廣告」「在您的區域找不到這個 ID」，這是被限流，不是真的沒有。等 60 秒再開。不要因為這個畫面就把數字填成 0 或改填「找不到」。
 
-**5. 檢查 0。** 某個月是 0，但前後月份都有數字，單獨開那個月的網址等 8 秒再讀一次。頁面寫「0 則廣告」「找不到廣告」才算真的 0。
+**不能執行 JavaScript 的話**：自己一個月一個月開網址（起點後面加 `&start-date=YYYY-MM-01&end-date=YYYY-MM-最後一天`，當月只到今天），每次等 5 秒讀「N 則廣告」。時間不夠就只讀最近 6 個月，前面的月份填 `null`。
+
+**5. 檢查 0。** 有兩種 0 要核對：夾在有數字的月份中間的 0，以及**前面有數字、最近幾個月突然都是 0**（只核對最早變成 0 的那一個月）。做法：先等 10 秒，再單獨開那個月的網址（起點後面加日期條件），等 8 秒再讀一次。看到 429 或「請求過多」就不要再開，那一格照讀取程式的結果填，`note` 寫「沒能單獨核對」。頁面寫「0 則廣告」「找不到廣告」才算真的 0。
 
 **6. 看最近在跑的搜尋廣告。** 第 4、5 步都做完才做這一步，因為它會把頁面換掉。開這個網址，等 5 秒：
 ```
-https://adstransparency.google.com/?region=TW&domain={網域}&platform=SEARCH
+https://adstransparency.google.com{起點}&platform=SEARCH
 ```
 執行下面這段，**一個字都不要改**。它會展開廣告列表，挑最上面 6 則搜尋廣告（列表大致是最近放送的排在前面），把它們的畫面排成兩欄、編上 1 到 6：
 
@@ -177,20 +194,24 @@ https://adstransparency.google.com/?region=TW&domain={網域}&platform=SEARCH
   document.body.insertAdjacentHTML('afterbegin', '<div id="sk" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:800px;padding:4px;background:#fff;font:bold 16px sans-serif">' +
     picks.map((s, i) => '<div><div>' + (i + 1) + '</div><img src="' + s + '" style="width:100%;display:block;border:1px solid #ccc"></div>').join('') + '</div>');
   window.scrollTo(0, 0); await sleep(2500);
-  return JSON.stringify({ shown: picks.length, expanded: !!btn });
+  const loaded = [...document.querySelectorAll('#sk img')].filter(i => i.complete && i.naturalWidth > 0).length;
+  return JSON.stringify({ shown: picks.length, loaded });
 })()
 ```
 
 接著截圖，往下捲再截一張，看完 6 則為止，通常兩張就夠。看圖寫下這個品牌搜尋廣告的主打，2 到 4 條，只寫圖上看得到的字，例如「標題主打某某品類領導品牌」「舊換新折 500、滿 800 免運」「附加連結推三條產品線」。有促銷字眼、主推的商品線或聯名，優先寫。
 
-- 圖上是「500. That's an error」或空白的那幾則跳過，不用重試。
-- 回傳的 `shown` 是 0，或不能執行 JavaScript、不能截圖：這一步跳過，`searchAds` 留空陣列，`gaps` 寫「這次沒讀到搜尋廣告內容」。不要為了這一步耽誤報告。
+- 圖上是「500. That's an error」的那幾則跳過，不用重試。
+- **回傳的 `loaded` 是 0**：圖片被這個瀏覽器擋掉了（有些瀏覽器會擋廣告圖片的網域），等也沒用。**不用截圖**，直接跳過這一步，`searchAds` 留空陣列，`gaps` 寫「這個瀏覽器擋掉了廣告圖片，看不到搜尋廣告的內容」。
+- `loaded` 比 `shown` 少：只看載得出來的那幾則。
+- 回傳的 `shown` 是 0（這個品牌沒有搜尋廣告，或列表沒載出來），或不能執行 JavaScript、不能截圖：這一步跳過，`searchAds` 留空陣列，`gaps` 寫「這次沒讀到搜尋廣告內容」。不要為了這一步耽誤報告。
 - YouTube 廣告不用看，大多在這個瀏覽器裡畫不出來。
 
 限制：
 - **數字大時只有約數。** 頁面寫「~200」「~300」，代表量大到 Google 只給整百，畫面會畫成空心。兩家都是 ~200 的月份，不能說誰比較多。
 - 則數是那段期間有曝光的廣告數，不是新上的數量，也不是花費。
 - 平台篩選只涵蓋 2023 年 9 月之後的廣告。
+- 近 3 個月的搜尋和 YouTube 則數**兩個都是約數**時，不能說偏哪個平台。同一則廣告可以同時算在兩個平台，兩個數字加起來會超過逐月的則數，這是正常的。
 - 搜尋廣告的內容只抽最上面 6 則，不是全部，也不保證每則都是最近一天在跑。
 
 ## 產出報告
@@ -252,7 +273,7 @@ google-chrome --headless --disable-gpu --no-pdf-header-footer --user-data-dir="{
 - `date`：查詢日期。
 - `me`、`rival`：`name` 是老闆講的名字；`terms` 是這次查的詞（陣列）。只查一個品牌時 `rival` 改成 `{}`。
 - `verdict`：一句話結論，最多三句。可以有推論，但要用「看起來」「可能」。
-- `googleAds2`：`me`、`rival` 各一份，照第 4 步讀取程式回傳的 JSON 照抄：`domain`、`advertisers`、`labels`、`monthly`、`monthlyApprox`、`total`、`totalApprox`、`search`、`searchApprox`、`youtube`、`youtubeApprox`（陣列整個照抄，不要刪減，沒讀到的維持 `null`）。廣告主如果讀取程式沒抓到、但你在網域頁看到了，補進 `advertisers`。`searchAds` 填第 6 步看圖寫下的主打（字串陣列，2 到 4 條），沒讀到就留空陣列。圖表由範本自己畫。`note` 寫特殊狀況（找不到網域、有兩個以上像是品牌的網域、某幾個月 4 次都沒讀到），沒有就空字串。只查一個品牌時 `rival` 改成 `{}`。
+- `googleAds2`：`me`、`rival` 各一份，照第 4 步讀取程式回傳的 JSON 照抄：`advertisers`、`labels`、`monthly`、`monthlyApprox`、`total`、`totalApprox`、`search`、`searchApprox`、`youtube`、`youtubeApprox`（陣列整個照抄，不要刪減，沒讀到的維持 `null`）。`domain` 填第 2 步找到的網域（沒找到就空字串），`via` 填第 3 步決定的起點是哪一種：`"廣告主頁"`、`"網域"` 或 `"找不到"`。廣告主如果讀取程式沒抓到、但你在頁面上看到了，補進 `advertisers`。`searchAds` 填第 6 步看圖寫下的主打（字串陣列，2 到 4 條），沒讀到就留空陣列。圖表由範本自己畫。`note` 寫特殊狀況（找不到網域、有兩個以上像是品牌的網域、某幾個月 6 次都沒讀到），沒有就空字串。只查一個品牌時 `rival` 改成 `{}`。
 - `observations`：從圖表和對照表看到的事實，3 到 5 條，每條要有月份或數字。例如「11 月才開始投，34 則裡幾乎全是 YouTube」「整年每月 40 到 90 則，9 月起拉高」「6 月起每月都是約 200 則，量大到 Google 只給約數」。兩家都是約數的月份不要比高低。
 - `inferences`：推論，每條最後用括號寫「根據：哪些來源」。
 - `gaps`：這次沒讀到的、因為時間跳過的，以及公開資料本來就回答不了的（銷量、廣告花費）。**每次都要照實填**，但一般模式下畫面不會顯示這一塊。
@@ -323,6 +344,7 @@ B 品牌 ██ 4
     "note": "",
     "me": {
       "domain": "",
+      "via": "",
       "advertisers": [],
       "labels": [],
       "monthly": [],
@@ -337,6 +359,7 @@ B 品牌 ██ 4
     },
     "rival": {
       "domain": "",
+      "via": "",
       "advertisers": [],
       "labels": [],
       "monthly": [],
@@ -455,7 +478,7 @@ B 品牌 ██ 4
 
 <p class="foot">這份報告只用公開資料。看得到Google 廣告則數，看不到銷量，也看不到廣告花費。</p>
 <p class="foot">這裡看的是市場上的熱度。自己店裡的訂單賺不賺、廣告花得值不值得，Spektralab 可以幫你算：<a href="https://spektralab.io/" target="_blank" rel="noopener">spektralab.io →</a></p>
-<p class="foot">Spektralab Google 廣告秒查 v3.1（2026-12-01）</p>
+<p class="foot">Spektralab Google 廣告秒查 v4（2026-12-04）</p>
 <p class="foot no-print" id="cs-print-hint" style="display:none">要 PDF：按 ⌘P（Windows 按 Ctrl+P），目的地選「儲存為 PDF」。</p>
 
 <script>
@@ -541,10 +564,11 @@ B 品牌 ██ 4
     var glab = gl.map(function(l, i){ var y = l.slice(0, 4), m = +l.slice(5, 7); return (i === 0 || m === 1) ? (y.slice(2) + '/' + m) : (m + '月'); });
     barChart($('cs-c-google2'), glab, G2.me.monthly, G2.rival.monthly,
       { me: G2.me.monthlyApprox || [], rival: G2.rival.monthlyApprox || [] }, 'Google 廣告逐月則數長条圖'.replace('条', '條'));
-    $('cs-google2-note').textContent = '每根柱子是那個月在台灣有曝光的廣告則數（搜尋、YouTube、多媒體都算），當月只算到查詢日。空心是約數：量大時 Google 只給整百。這裡只算連到這個網域的廣告，品牌把人導去蝦皮、momo 這類通路的廣告不在裡面。' + (G2.note ? ' ' + G2.note : '');
+    $('cs-google2-note').textContent = '每根柱子是那個月在台灣有曝光的廣告則數（搜尋、YouTube、多媒體都算），當月只算到查詢日。空心是約數：量大時 Google 只給整百。' + ((G2.me.via === '廣告主頁' || G2.rival.via === '廣告主頁') ? '從廣告主頁查的品牌，算的是那家公司名義投的全部廣告；從網域查的品牌，只算連到那個網域的廣告。' : '這裡只算連到這個網域的廣告，品牌把人導去蝦皮、momo 這類通路的廣告不在裡面。') + (G2.note ? ' ' + G2.note : '');
     function gv(v, a){ return num(v) ? ((a ? '約 ' : '') + v + ' 則') : '沒讀到'; }
     var rowsG = [
-      ['網域', function(s){ return s.domain || '沒找到'; }],
+      ['品牌的網域', function(s){ return s.domain || '沒找到'; }],
+      ['下面的數字查的是', function(s){ return s.via === '廣告主頁' ? '這家公司名義投的全部廣告' : s.via === '網域' ? '連到這個網域的廣告' : (s.via || '—'); }],
       ['廣告主', function(s){ return (s.advertisers && s.advertisers.length) ? s.advertisers.join('、') : '沒讀到'; }],
       ['不限時間', function(s){ return gv(s.total, s.totalApprox); }],
       ['近 3 個月 搜尋', function(s){ return gv(s.search, s.searchApprox); }],
