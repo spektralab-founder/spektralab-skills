@@ -1,0 +1,378 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<div id="cs-report">
+<!--
+  給 AI 的說明：這是固定範本，只改下面 report-data 這一段 JSON。
+  不要改版面、不要加減區塊、不要改 style 和 script。
+  數字欄位填數字；查不到的填 null，畫面會自動顯示「沒讀到」或「未查」。
+  只查一個品牌時，rival 整個留空物件 {}，畫面會自動只顯示一邊。
+  full 預設 false，「這次查不到的」不會顯示；只有使用者明講要看全部時才改成 true。
+-->
+<script id="report-data" type="application/json">
+{
+  "title": "旺季秒查",
+  "full": false,
+  "date": "YYYY-MM-DD",
+  "me": {
+    "name": "",
+    "terms": []
+  },
+  "rival": {
+    "name": "",
+    "terms": []
+  },
+  "season": {
+    "note": "Google 搜尋趨勢，台灣，過去 5 年，逐週。",
+    "start": "YYYY-MM-DD",
+    "me": [],
+    "rival": []
+  },
+  "inferences": [],
+  "gaps": [],
+  "sources": []
+}
+</script>
+<style>
+#cs-report{--ink:#111827;--text:#4B5563;--sub:#374151;--weak:#6B7280;--faint:#9CA3AF;--line:#E5E7EB;--cream:#FCFAF2;--brand:#77969A;--s1:#CB1B45;--s2:#58B2DC;
+  background:var(--cream);color:var(--ink);font-family:Geist,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  font-size:16px;line-height:1.7;max-width:880px;margin:0 auto;padding:16px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+#cs-report *{box-sizing:border-box}
+#cs-report .hero{background:var(--brand);color:#FFFFFF;border-radius:24px;padding:28px 24px}
+#cs-report h1{font-size:28px;font-weight:700;margin:0;line-height:1.3}
+#cs-report .hero p{margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.9)}
+#cs-report .hero .mark{margin:0 0 10px;font-weight:700;color:#FFFFFF}
+#cs-report .hero a{color:#FFFFFF;font-weight:700}
+#cs-report h2{font-size:18px;font-weight:700;margin:0 0 12px}
+#cs-report .card{background:#FFFFFF;border:1px solid var(--line);border-radius:8px;padding:24px;margin-top:16px}
+#cs-report .note{font-size:14px;color:var(--weak);margin:8px 0 0}
+#cs-report .verdict{color:var(--sub)}
+#cs-report table{width:100%;border-collapse:collapse;font-size:14px}
+#cs-report th{background:#F9FAFB;font-weight:600;color:var(--sub);text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+#cs-report td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+#cs-report td.k{color:var(--sub);font-weight:600;width:24%;min-width:7em}
+#cs-report td.v{color:var(--ink);font-weight:700}
+#cs-report .sw{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:baseline}
+#cs-report .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+#cs-report dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}
+#cs-report dt{color:var(--weak)}
+#cs-report dt.who{color:var(--ink);font-weight:700;grid-column:1 / -1}
+#cs-report dd{margin:0;color:var(--sub)}
+#cs-report ul{margin:0;padding-left:20px;font-size:14px;color:var(--text)}
+#cs-report li{margin:6px 0}
+#cs-report .weak{color:var(--faint);font-weight:400;font-size:14px}
+#cs-report .src li{word-break:break-all}
+#cs-report a{color:var(--ink);font-weight:600;text-decoration:none}
+#cs-report a:hover{text-decoration:underline}
+#cs-report svg{width:100%;height:auto;display:block;overflow:visible}
+#cs-report .show-sm{display:none}
+@media (max-width:600px){#cs-report .hide-sm{display:none}#cs-report .show-sm{display:block;margin-top:4px;font-weight:400;color:var(--weak)}#cs-report th,#cs-report td{padding:12px 8px}#cs-report .card{padding:16px}}
+#cs-report .foot{margin:16px 4px 0;font-size:14px;color:var(--weak)}
+@page{size:A4;margin:12mm}
+@media print{
+  #cs-report{background:#FFFFFF;max-width:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #cs-report .card,#cs-report .hero,#cs-report tr,#cs-report li{break-inside:avoid;page-break-inside:avoid}
+  #cs-report h2{break-after:avoid;page-break-after:avoid}
+  #cs-report .no-print{display:none}
+  #cs-report a{text-decoration:none}
+}
+</style>
+
+<div class="hero">
+  <p class="mark"><a href="https://spektralab.io/" target="_blank" rel="noopener">Spektralab</a></p>
+  <h1 id="cs-title"></h1>
+  <p id="cs-subtitle"></p>
+</div>
+
+<section class="card" id="cs-sec-season">
+  <h2>一句話結論</h2>
+  <div class="verdict" id="cs-season-sum"></div>
+  <p class="note" id="cs-season-note"></p>
+</section>
+<div id="cs-season"></div>
+
+<section class="card" id="cs-sec-seasoncal">
+  <h2>旺季日曆</h2>
+  <div id="cs-c-seasoncal"></div>
+  <ul id="cs-seasoncal"></ul>
+  <p class="note" id="cs-seasoncal-note"></p>
+</section>
+
+<section class="card" id="cs-sec-inferences">
+  <h2>推論 <span class="weak">未經驗證</span></h2>
+  <ul id="cs-inferences"></ul>
+</section>
+
+<section class="card" id="cs-sec-gaps">
+  <h2>這次查不到的</h2>
+  <ul id="cs-gaps"></ul>
+</section>
+
+<section class="card" id="cs-sec-sources">
+  <h2>來源</h2>
+  <ul class="src" id="cs-sources"></ul>
+</section>
+
+<p class="foot">這份報告只用公開資料。看得到搜尋聲量每年的起落，看不到銷量。</p>
+<p class="foot">這裡看的是市場上的熱度。自己店裡的訂單賺不賺、廣告花得值不值得，Spektralab 可以幫你算：<a href="https://spektralab.io/" target="_blank" rel="noopener">spektralab.io →</a></p>
+<p class="foot">Spektralab 旺季秒查 v1（2026-12-08）</p>
+<p class="foot no-print" id="cs-print-hint" style="display:none">要 PDF：按 ⌘P（Windows 按 Ctrl+P），目的地選「儲存為 PDF」。</p>
+
+<script>
+(function(){
+  var root = document.getElementById('cs-report');
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function show(v){ return (v === null || v === undefined || v === '') ? '沒讀到' : v; }
+  function num(v){ return typeof v === 'number' && isFinite(v); }
+  function hide(id){ var e = $(id); if (e) e.style.display = 'none'; }
+  var D;
+  try { D = JSON.parse($('report-data').textContent); }
+  catch(e){ root.insertAdjacentHTML('afterbegin', '<div class="card">報告資料格式有誤，無法顯示：' + esc(e.message) + '</div>'); return; }
+  D.me = D.me || {}; D.rival = D.rival || {};
+  var me = D.me.name || '', rv = D.rival.name || '', two = !!rv;
+  var INK = '#111827', FAINT = '#9CA3AF', LINE = '#E5E7EB';
+  var C1 = two ? '#CB1B45' : INK, C2 = '#58B2DC';
+  function sw(c){ return '<span class="sw" style="background:' + c + '"></span>'; }
+
+  $('cs-title').textContent = two ? (me + ' vs ' + rv) : (me || '報告');
+  $('cs-subtitle').textContent = (D.title || '競品秒查') + '｜查詢日期 ' + (D.date || '') + '｜全部來自公開資料';
+
+  if (D.verdict) $('cs-verdict').textContent = D.verdict; else hide('cs-sec-verdict');
+
+  function niceMax(v){
+    if (!(v > 0)) return 10;
+    var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10)), steps = [1, 2, 2.5, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= v) return steps[i] * p;
+    return 10 * p;
+  }
+  function axis(W, L, R, max, y){
+    var g = '';
+    for (var k = 0; k <= 4; k++){
+      var v = max * k / 4, yy = y(v);
+      g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + LINE + '" stroke-dasharray="3 3"/>' +
+           '<text x="' + (L - 6) + '" y="' + (yy + 4) + '" font-size="11" text-anchor="end" fill="' + FAINT + '">' + (Math.round(v * 10) / 10) + '</text>';
+    }
+    return g;
+  }
+  function empty(el){ el.innerHTML = '<p class="note">沒有資料</p>'; }
+
+  var S = D.season, SR = [];
+  var SN = { zero: 0.7, rise: 1.5, gap: 0.1, same: 3, weak: 1.5, second: 8, secondMin: 1.4 };
+  function sDate(start, i){ var d = new Date(start + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 7 * i); return d; }
+  function sWoy(d){ return Math.min(Math.floor((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5 / 7), 51); }
+  function sCirc(a, b){ var x = Math.abs(a - b) % 52; return Math.min(x, 52 - x); }
+  function sMed(xs){
+    xs = xs.filter(function(x){ return x !== null && x !== undefined; }).sort(function(a, b){ return a - b; });
+    var n = xs.length; if (!n) return null;
+    return n % 2 ? xs[(n - 1) / 2] : (xs[n / 2 - 1] + xs[n / 2]) / 2;
+  }
+  function r2(x){ return Math.round(x * 100) / 100; }
+  function sVal(x){ if (x === '<1') return 0.5; var n = typeof x === 'number' ? x : parseFloat(x); return isFinite(n) ? n : 0; }
+  // 算法說明：每個詞自己跟自己比。先找一年裡最冷的那一週當每一年的起點，再逐年算平常水準、高峰、倍數、開始漲與退燒。
+  function seasonOf(raw, start, today){
+    var v = (raw || []).map(sVal), dates = v.map(function(_, i){ return sDate(start, i); }), i, w;
+    if (today && v.length && dates[dates.length - 1].getTime() + 6 * 864e5 >= today.getTime()){ v = v.slice(0, -1); dates = dates.slice(0, -1); }
+    var n = v.length;
+    if (!n || !start) return { verdict: 'none', weeks: 0 };
+    var zero = v.filter(function(x){ return x <= 0.5; }).length / n;
+    var out = { weeks: n, zeroPct: Math.round(zero * 100), skipped: 0 };
+    if (zero > SN.zero){ out.verdict = 'tooSmall'; return out; }
+    var k = 0;
+    while (k < n - 26 && sMed(v.slice(k, k + 26)) === 0) k++;
+    if (k){ v = v.slice(k); dates = dates.slice(k); out.skipped = k; n = v.length; out.from = dates[0]; }
+    if (n < 78){ out.verdict = 'tooShort'; return out; }
+    var by = {};
+    for (i = 0; i < n; i++){
+      var m = sMed(v.slice(Math.max(0, i - 26), i + 27));
+      if (m){ w = sWoy(dates[i]); (by[w] = by[w] || []).push(v[i] / m); }
+    }
+    var rawp = [], prof = [];
+    for (w = 0; w < 52; w++) rawp.push(sMed(by[w] || []) || 1);
+    for (w = 0; w < 52; w++) prof.push((rawp[(w + 51) % 52] + rawp[w] + rawp[(w + 1) % 52]) / 3);
+    var cut = 0, main = 0;
+    for (w = 1; w < 52; w++){ if (prof[w] < prof[cut]) cut = w; if (prof[w] > prof[main]) main = w; }
+    var first = -1;
+    for (i = 0; i < n; i++) if (sWoy(dates[i]) === cut){ first = i; break; }
+    if (first < 0){ out.verdict = 'tooShort'; return out; }
+    var starts = first > 0 ? [first - 52] : [];
+    for (i = first; i < n; i += 52) starts.push(i);
+    var spans = starts.map(function(a){ return [Math.max(a, 0), Math.min(a + 52, n), a]; });
+    function season(center){
+      var rows = [];
+      spans.forEach(function(sp){
+        var a = sp[0], b = sp[1], a0 = sp[2], c = a0 + ((center - cut) % 52 + 52) % 52;
+        if (b - a < 26 || c - 12 < a || c + 8 >= b) return;
+        var seg = v.slice(a, b), base = sMed(seg), pk = -1, j;
+        for (j = 0; j < seg.length; j++) if (sCirc(sWoy(dates[a + j]), center) <= 8 && (pk < 0 || seg[j] > seg[pk])) pk = j;
+        var ratio = base ? seg[pk] / base : null;
+        var line = base ? Math.max(SN.rise * base, base + SN.gap * (seg[pk] - base)) : null;
+        var r = pk, f = pk;
+        while (r - 1 >= 0 && line && seg[r - 1] >= line) r--;
+        while (f + 1 < seg.length && line && seg[f + 1] >= line) f++;
+        var up = !!(ratio && ratio >= SN.rise), off = a - a0;
+        rows.push({ from: dates[a], to: dates[b - 1], base: base, partial: b - a < 52, peak: dates[a + pk], peakVal: seg[pk], peakWoy: sWoy(dates[a + pk]),
+          ratio: ratio ? r2(ratio) : null, rise: up ? dates[a + r] : null, fall: up ? dates[a + f] : null, lead: up ? pk - r : null,
+          off: off, rOff: r + off, fOff: f + off, vals: seg });
+      });
+      if (!rows.length) return null;
+      var pw = rows.map(function(x){ return x.peakWoy; }), mid = pw[0], best = Infinity;
+      pw.forEach(function(w0){ var s = pw.reduce(function(t, u){ return t + sCirc(w0, u); }, 0); if (s < best){ best = s; mid = w0; } });
+      var ratios = rows.map(function(x){ return x.ratio; }).filter(function(x){ return x; });
+      var leads = rows.map(function(x){ return x.lead; }).filter(function(x){ return x !== null; });
+      return { center: center, mid: mid, rows: rows, total: rows.length,
+        hits: pw.filter(function(w0){ return sCirc(w0, mid) <= SN.same; }).length,
+        medRatio: ratios.length ? r2(sMed(ratios)) : null, medLead: sMed(leads),
+        lowBase: sMed(rows.map(function(x){ return x.base; })) < 5 };
+    }
+    out.cut = cut; out.main = season(main);
+    if (!out.main){ out.verdict = main === cut ? 'flat' : 'tooShort'; return out; }
+    out.verdict = (out.main.medRatio || 0) < SN.weak ? 'weak' : 'season';
+    var cands = [];
+    for (w = 0; w < 52; w++) if (sCirc(w, main) >= SN.second && prof[w] >= SN.secondMin && prof[w] >= prof[(w + 51) % 52] && prof[w] >= prof[(w + 1) % 52]) cands.push(w);
+    if (cands.length && out.verdict === 'season'){
+      var sc = cands[0];
+      cands.forEach(function(w0){ if (prof[w0] > prof[sc]) sc = w0; });
+      var s2 = season(sc);
+      if (s2 && (s2.medRatio || 0) >= SN.weak && s2.hits * 2 > s2.total) out.second = s2;
+    }
+    return out;
+  }
+  function woyLabel(w){ var d = new Date(Date.UTC(2025, 0, 1) + w * 7 * 864e5), day = d.getUTCDate(); return (d.getUTCMonth() + 1) + ' 月' + (day <= 10 ? '上' : day <= 20 ? '中' : '下') + '旬'; }
+  function sMd(d){ return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); }
+  function sYm(d){ return d.getUTCFullYear() + '/' + (d.getUTCMonth() + 1); }
+  function xTimes(r){ return r === null ? '—' : r >= 20 ? '20 倍以上' : (Math.round(r * 10) / 10) + ' 倍'; }
+  function isEvent(M){ return M.medLead !== null && M.medLead <= 1; }
+  function sumText(nm, R){
+    var q = '「' + nm + '」', t;
+    if (R.verdict === 'none') return q + '沒有讀到資料。';
+    if (R.verdict === 'tooSmall') return q + '超過七成的週是 0 或不到 1，搜尋量太小，看不出旺季。換一個比較多人搜的說法（例如品類詞）再查一次。';
+    if (R.verdict === 'tooShort') return q + '有量的資料不到一年半，還看不出每年會不會重複。';
+    if (R.verdict === 'flat') return q + '整條線幾乎是平的，看不出旺季。';
+    var M = R.main;
+    if (R.verdict === 'weak') t = q + '一年到頭差不多，沒有明顯的旺季：每年最高的那一週，大約只是平常的 ' + xTimes(M.medRatio) + '。';
+    else {
+      t = q + '的旺季在 ' + woyLabel(M.mid) + '前後，' + M.total + ' 年裡有 ' + M.hits + ' 年的高峰落在這前後三週內' + (M.hits * 2 <= M.total ? '，每年的落點不太固定' : '') +
+        '。高峰大約是平常的 ' + xTimes(M.medRatio) + '，' +
+        (isEvent(M) ? '而且是突然衝高一兩週就退，比較像促銷檔期，不是慢慢漲上去的。' : '通常提早 ' + Math.round(M.medLead) + ' 週開始漲。');
+      if (M.lowBase) t += '這個詞平常的數字很小（不到 5），差一點點倍數就差很多，倍數只當參考。';
+      if (M.total < 3) t += '只有 ' + M.total + ' 年可以比，規律還不穩。';
+      if (R.second) t += '另外 ' + woyLabel(R.second.mid) + '前後還有第二段，' + R.second.total + ' 年裡有 ' + R.second.hits + ' 年落在同一段。';
+    }
+    if (R.skipped) t += '前面 ' + R.skipped + ' 週幾乎都是 0，只用 ' + sYm(R.from) + ' 之後的資料。';
+    return t;
+  }
+  // 年份標籤：頭尾各內縮一週再看年份，1 月初起算的那一季才不會被標成跨年
+  function yLabel(x){ var a = new Date(x.from.getTime() + 7 * 864e5).getUTCFullYear(), b = new Date(x.to.getTime() - 7 * 864e5).getUTCFullYear(); return a === b ? String(a) : a + '–' + String(b).slice(2); }
+  function overlayChart(el, R, color){
+    var rows = R.main.rows, W = 640, H = 270, L = 34, Rm = 12, T = 34, B = 30, all = [];
+    rows.forEach(function(x){ all = all.concat(x.vals); });
+    var max = niceMax(Math.max.apply(null, all.concat([10])));
+    function x(k){ return L + k * (W - L - Rm) / 51; }
+    function y(v){ return T + (H - T - B) * (1 - v / max); }
+    var g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="每年疊在一起的逐週搜尋熱度">' + axis(W, L, Rm, max, y);
+    var rs = sMed(rows.filter(function(r){ return r.rise; }).map(function(r){ return r.rOff; }));
+    var fs = sMed(rows.filter(function(r){ return r.fall; }).map(function(r){ return r.fOff; }));
+    if (R.verdict === 'season' && rs !== null && fs !== null && fs >= rs)
+      g += '<rect x="' + x(rs) + '" y="' + T + '" width="' + Math.max(x(fs) - x(rs), 3) + '" height="' + (H - T - B) + '" fill="#77969A" fill-opacity=".12"/>';
+    var ref = Date.UTC(2025, 0, 1) + R.cut * 7 * 864e5, lastM = null;
+    for (var k = 0; k < 52; k++){
+      var mo = new Date(ref + k * 7 * 864e5).getUTCMonth();
+      if (lastM !== null && mo !== lastM) g += '<text x="' + x(k) + '" y="' + (H - 8) + '" font-size="11" text-anchor="middle" fill="' + FAINT + '">' + (mo + 1) + '月</text>';
+      lastM = mo;
+    }
+    var greys = ['#D1D5DB', '#BCC1C8', '#A7ADB6', '#959CA6', '#848B96'], lx = L;
+    rows.forEach(function(r, i){
+      var last = i === rows.length - 1, c = last ? color : greys[Math.max(0, greys.length - (rows.length - i))];
+      var pts = r.vals.map(function(v, j){ return x(j + r.off) + ',' + y(v); });
+      g += '<polyline fill="none" stroke="' + c + '" stroke-width="' + (last ? 2.5 : 1.5) + '" stroke-linejoin="round" points="' + pts.join(' ') + '"/>';
+      g += '<rect x="' + lx + '" y="6" width="14" height="4" fill="' + c + '"/><text x="' + (lx + 18) + '" y="12" font-size="11" fill="' + INK + '">' + yLabel(r) + (r.partial ? '（不滿一年）' : '') + '</text>';
+      lx += 18 + (yLabel(r).length + (r.partial ? 6 : 0)) * 7 + 14;
+    });
+    el.innerHTML = g + '</svg>';
+  }
+  function seasonCard(nm, color, R, idx){
+    var h = '<section class="card"><h2>' + sw(color) + esc(nm) + '：每一年疊在一起看</h2>';
+    if (!R.main) return h + '<p class="note">' + esc(sumText(nm, R)) + '</p></section>';
+    h += '<div id="cs-c-season-' + idx + '"></div>';
+    h += '<table><thead><tr><th>這一年</th><th class="hide-sm">平常</th><th>高峰那週</th><th>是平常的</th><th>開始漲</th><th class="hide-sm">退燒</th></tr></thead><tbody>' +
+      R.main.rows.map(function(r){
+        return '<tr><td class="k">' + yLabel(r) + '<div class="weak">' + sMd(r.from) + ' 起' + (r.partial ? '，不滿一年' : '') + '</div></td>' +
+          '<td class="hide-sm">' + (Math.round(r.base * 10) / 10) + '</td>' +
+          '<td class="v">' + sMd(r.peak) + '<span class="weak">｜' + r.peakVal + '</span></td>' +
+          '<td>' + xTimes(r.ratio) + '</td><td>' + (r.rise ? sMd(r.rise) : '沒有明顯上漲') + '</td>' +
+          '<td class="hide-sm">' + (r.fall ? sMd(r.fall) : '—') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    h += '<p class="note">「這一年」從這個詞一年裡最冷的那一週（' + woyLabel(R.cut) + '）算起，旺季才不會被一月一日切成兩半。平常是那一年各週的中位數；開始漲是高峰之前、連續高於平常 1.5 倍的第一週；淺色底是這幾年通常在漲的那一段。圖上的數字是 Google 搜尋趨勢的相對值，這個詞五年裡最高的一週是 100。</p></section>';
+    return h;
+  }
+  if (S && S.start){
+    var sToday = D.date ? new Date(D.date + 'T00:00:00Z') : null;
+    SR.push({ nm: me, c: C1, R: seasonOf(S.me, S.start, sToday) });
+    if (two) SR.push({ nm: rv, c: C2, R: seasonOf(S.rival, S.rivalStart || S.start, sToday) });
+    $('cs-season-sum').innerHTML = SR.map(function(s){ return '<p style="margin:0 0 8px">' + esc(sumText(s.nm, s.R)) + '</p>'; }).join('');
+    $('cs-season').innerHTML = SR.map(function(s, i){ return seasonCard(s.nm, s.c, s.R, i); }).join('');
+    SR.forEach(function(s, i){ if (s.R.main) overlayChart($('cs-c-season-' + i), s.R, s.c); });
+    $('cs-season-note').textContent = '以下數字都由範本從逐週資料自動算出。' + (S.note || '');
+  } else hide('cs-sec-season');
+  if (SR.length && SR.some(function(s){ return s.R.verdict === 'season'; })){
+    (function(){
+      var W = 640, L = 120, Rm = 12, T = 22, rowH = 34, H = T + SR.length * rowH + 8;
+      function x(w){ return L + w * (W - L - Rm) / 52; }
+      var g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="旺季在一年裡的位置">';
+      for (var mo = 0; mo < 12; mo++){
+        var w0 = Math.round((Date.UTC(2025, mo, 1) - Date.UTC(2025, 0, 1)) / 864e5 / 7);
+        g += '<line x1="' + x(w0) + '" x2="' + x(w0) + '" y1="' + (T - 4) + '" y2="' + (H - 6) + '" stroke="' + LINE + '"/>' +
+             '<text x="' + (x(w0) + 3) + '" y="' + (T - 8) + '" font-size="11" fill="' + FAINT + '">' + (mo + 1) + '月</text>';
+      }
+      function band(yy, c, a, b, op){
+        if (b < a){ return band(yy, c, a, 52, op) + band(yy, c, 0, b, op); }
+        return '<rect x="' + x(a) + '" y="' + yy + '" width="' + Math.max(x(b + 1) - x(a), 3) + '" height="16" rx="3" fill="' + c + '" fill-opacity="' + op + '"/>';
+      }
+      var items = [];
+      SR.forEach(function(s, i){
+        var yy = T + i * rowH + 6, R = s.R;
+        g += '<text x="0" y="' + (yy + 12) + '" font-size="12" font-weight="600" fill="' + s.c + '">' + esc(s.nm.length > 9 ? s.nm.slice(0, 9) + '…' : s.nm) + '</text>';
+        if (R.verdict !== 'season'){
+          g += '<text x="' + L + '" y="' + (yy + 12) + '" font-size="12" fill="' + FAINT + '">' + (R.verdict === 'weak' ? '沒有明顯旺季' : '看不出旺季') + '</text>';
+          items.push('「' + s.nm + '」' + (R.verdict === 'weak' ? '沒有明顯旺季，備貨和廣告不用特別押在哪幾週。' : '這次看不出旺季。'));
+          return;
+        }
+        [R.main, R.second].forEach(function(M, j){
+          if (!M) return;
+          var up = M.rows.filter(function(r){ return r.rise; });
+          var rw = up.map(function(r){ return ((sWoy(r.rise) - M.mid + 78) % 52) - 26; });
+          var fw = up.map(function(r){ return ((sWoy(r.fall) - M.mid + 78) % 52) - 26; });
+          var a = (M.mid + Math.round(sMed(rw)) + 52) % 52, b = (M.mid + Math.round(sMed(fw)) + 52) % 52;
+          var early = (M.mid + Math.min.apply(null, rw) + 52) % 52;
+          g += band(yy, s.c, a, b, j ? 0.35 : 0.6) + '<circle cx="' + (x(M.mid) + 3) + '" cy="' + (yy + 8) + '" r="4" fill="#FFFFFF" stroke="' + s.c + '" stroke-width="2"/>';
+          var lead = j ? '第二段' : '';
+          items.push(isEvent(M)
+            ? '「' + s.nm + '」' + lead + '的高峰是一兩週的檔期，在 ' + woyLabel(M.mid) + '前後。準備時間跟著那個檔期的日期走。'
+            : '「' + s.nm + '」' + lead + '：最晚在 ' + woyLabel(early) + '前把貨和廣告準備好。這幾年最早在這時候開始漲，高峰通常在 ' + woyLabel(M.mid) + '。');
+        });
+      });
+      if (SR.length === 2 && SR[0].R.verdict === 'season' && SR[1].R.verdict === 'season'){
+        var d = ((SR[1].R.main.mid - SR[0].R.main.mid + 78) % 52) - 26;
+        items.push(Math.abs(d) <= 3 ? '兩個詞的旺季落在同一段。' : '「' + rv + '」的旺季比「' + me + '」' + (d > 0 ? '晚' : '早') + '大約 ' + Math.abs(d) + ' 週。');
+      }
+      $('cs-c-seasoncal').innerHTML = g + '</svg>';
+      $('cs-seasoncal').innerHTML = items.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('');
+      $('cs-seasoncal-note').textContent = '深色是這幾年通常在漲的那一段，圓圈是高峰通常落在的那一週。' + (two ? '兩個詞各自查，各自以自己最高的那一週為 100，所以兩個詞的高低不能比，只能比時間點。' : '');
+    })();
+  } else hide('cs-sec-seasoncal');
+
+  function list(sec, id, arr, link){
+    if (!$(id)) return;
+    if (!arr || !arr.length){ hide(sec); return; }
+    $(id).innerHTML = arr.map(function(s){
+      return '<li>' + (link ? '<a href="' + esc(s) + '" target="_blank" rel="noopener">' + esc(s) + '</a>' : esc(s)) + '</li>';
+    }).join('');
+  }
+  list('cs-sec-observations', 'cs-observations', D.observations);
+  list('cs-sec-inferences', 'cs-inferences', D.inferences);
+  list('cs-sec-gaps', 'cs-gaps', D.full === true ? D.gaps : null);
+  list('cs-sec-sources', 'cs-sources', D.sources, true);
+  try { if (window.self === window.top && location.protocol === 'file:') $('cs-print-hint').style.display = ''; } catch (e) {}
+})();
+</script>
+</div>

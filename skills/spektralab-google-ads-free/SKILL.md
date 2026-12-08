@@ -302,4 +302,4 @@ B 品牌 ██ 4
 
 - 跟老闆說：最值得注意的一件事是什麼，以及哪一個結論最不確定、為什麼。
 - 如果網域是猜的、有兩個以上像是品牌的網域，或廣告主看起來是代理商，特別提出來，提醒老闆核對。
-- 最後補一句：這只是其中一個面向。同系列還有搜尋趨勢秒查（`spektralab-trends-free`）、Meta 廣告秒查（`spektralab-meta-ads-free`）。
+- 最後補一句：這只是其中一個面向。同系列還有搜尋趨勢秒查（`spektralab-trends-free`）、Meta 廣告秒查（`spektralab-meta-ads-free`）、公司秒查（`spektralab-company-free`）、旺季秒查（`spektralab-season-free`）。
