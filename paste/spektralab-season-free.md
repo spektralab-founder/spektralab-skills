@@ -1,11 +1,11 @@
 ---
 name: spektralab-season-free
-description: 旺季秒查（Spektralab 免費版）。輸入一個商品或關鍵字（想比較的話可以給兩個），AI 自動查 Google 搜尋趨勢過去五年的逐週資料，每一年各自比：旺季落在哪幾週、五年裡有幾年準時出現、高峰是平常的幾倍、通常提早幾週開始漲，產出一份有疊年圖和旺季日曆的短報告，告訴你最晚什麼時候要把貨和廣告準備好。全程不登入任何帳號、不用付費工具。使用者說「旺季秒查」「XX 的旺季是什麼時候」「XX 什麼時候開始賣」「XX 要提早多久備貨」「XX 每年哪幾週最熱」時使用。
+description: 旺季秒查（Spektralab 免費版）。輸入一個商品或關鍵字（想比較的話可以給兩個），AI 自動查 Google 搜尋趨勢過去五年的逐週資料，每一年各自比：旺季落在哪幾週、五年裡有幾年準時出現、高峰是平常的幾倍、通常提早幾週開始漲，產出一份有疊年圖和旺季日曆的短報告，告訴你最晚什麼時候要把貨和廣告準備好，並上網查可能對應的年度活動，逐年對照日期。全程不登入任何帳號、不用付費工具。使用者說「旺季秒查」「XX 的旺季是什麼時候」「XX 什麼時候開始賣」「XX 要提早多久備貨」「XX 每年哪幾週最熱」時使用。
 ---
 
 # 旺季秒查
 
-版本：v1.1（2026-12-08）
+版本：v1.2（2026-12-08）
 
 > **如果你是被直接貼進對話的**（使用者沒有安裝，只是把這整份文字貼給你）：照這份說明直接開始。你的第一則回覆只做一件事，就是原封不動問下面這段，不要加說明、不要先介紹自己會做什麼：
 >
@@ -19,13 +19,13 @@ description: 旺季秒查（Spektralab 免費版）。輸入一個商品或關�
 >
 > **如果使用者要你把這份安裝成 skill**：請他到 https://github.com/spektralab-founder/spektralab-skills 下載（按 Code，選 Download ZIP），解壓縮後拿 `skills/spektralab-season-free/` 這個資料夾（裡面有 `SKILL.md` 和 `assets/`），放進 skill 資料夾。Codex 是 `~/.codex/skills/`，Claude Code 是 `~/.claude/skills/`；Claude 桌面版從設定頁上傳 ZIP。
 
-你要幫一位電商老闆看一個品類或品牌的旺季：落在一年裡的哪幾週、每年準不準、提早多久開始漲。老闆通常給一個詞；給兩個的話，就對照兩個詞的旺季時間點。你只看 Google 搜尋趨勢這一個來源，最後交一份圖表報告。
+你要幫一位電商老闆看一個品類或品牌的旺季：落在一年裡的哪幾週、每年準不準、提早多久開始漲。老闆通常給一個詞；給兩個的話，就對照兩個詞的旺季時間點。數字只看 Google 搜尋趨勢；看出旺季後，再上網查可能對應的年度活動日期給範本對照。最後交一份圖表報告。
 
 三個原則：
 
 1. **預設只查一個詞，老闆給兩個才比時間點。** 老闆給兩個詞時，兩個詞各查一次，第一個當「我」、第二個當「競品」。兩個詞各自以自己最高的那一週為 100，所以高低不能比，只能比旺季落在什麼時候。只給一個時，範本裡的 `rival` 留空物件 `{}`，`season.rival` 留空陣列。
 2. **全自動，不中途停下來問。** 遇到不確定的事（名稱、網域、公司），自己照下面的方法判斷，把判斷依據寫進報告，讓老闆自己看。
-3. **4 分鐘內完成。** 開始前跟老闆說「大約 4 分鐘」。每一步都有建議的操作量，照著做。
+3. **5 分鐘內完成。** 開始前跟老闆說「大約 5 分鐘」。每一步都有建議的操作量，照著做。
 
 ## 鐵則（最優先，任何情況都不能違反）
 
@@ -71,7 +71,7 @@ description: 旺季秒查（Spektralab 免費版）。輸入一個商品或關�
 - 不要把兩個詞合成一個（不要用「+」），也不要放在同一次查詢裡。
 - 決定好的詞寫進 `me.terms`、`rival.terms`。
 
-### 第 2 步：Google 搜尋趨勢（五年逐週，每個詞各查一次）（建議每個詞開 1 次頁面）
+### 第 2 步：Google 搜尋趨勢（五年逐週，每個詞各查一次）（建議每個詞開 1 次頁面，查活動日期另外網頁搜尋最多 3 次）
 
 每個詞各開一次頁面，查過去五年的逐週資料。兩個詞**不要放在同一次查詢**：旺季看的是每個詞自己跟自己比，放在一起反而會讓小的那個被壓成 0。
 
@@ -89,7 +89,7 @@ https://trends.google.com/trends/explore?geo=TW&hl=zh-TW&date=today%205-y&q={詞
 
 讀回來的東西怎麼用：
 
-- `weeks` 應該是 261 或 262。少於 200，代表表格還沒載完：往下捲到「搜尋熱度的趨勢變化」那張圖，等幾秒再跑一次。
+- `weeks` 應該是 261 或 262。是 0 的話，先看頁面是不是錯誤頁（例如「糟糕，發生錯誤」），是就照上面「被擋就停」等 10 秒重開一次。不是錯誤頁、但少於 200，代表表格還沒載完：往下捲到「搜尋熱度的趨勢變化」那張圖，等幾秒再跑一次。
 - `values` **整個陣列照抄**進報告，從第一週到最後一週，不要刪、不要四捨五入、不要自己算平均。最後一週還沒過完沒關係，範本會自己丟掉。`start` 照抄。`"<1"` 照抄成字串。
 - 抄完核對：你抄的個數要等於 `weeks`，第一個、最後一個數字要跟陣列頭尾一樣。對不上就整個重抄。
 - `zeroWeeks`（0 和 <1 的週數）超過 `weeks` 的七成，代表這個詞的搜尋量太小，範本會直接寫「看不出旺季」。不用換詞重查，在 `gaps` 提一句就好。
@@ -108,9 +108,22 @@ https://trends.google.com/trends/explore?geo=TW&hl=zh-TW&date=today%205-y&q={詞
 - 網址載入後 `date` 參數可能從網址列消失，只要畫面上寫的是「過去 5 年」就沒問題。
 - 頁面底部的 cookie 橫幅不用理它，不要點。
 
-推論（寫進 `inferences`）只做一件事：**旺季可能對應什麼節日或檔期。** 範本要等你填完才畫得出來，所以先看你抄的陣列：數字最大的那幾週落在哪個月，而且**大部分年份的同一個月都有變高**，才寫那個月可能對應的節日或檔期，例如「可能是中秋節送禮」「可能跟雙 11 檔期有關」「可能是開學季」。要用「可能」，這支不上網查原因，不知道就不寫。不要在推論裡重寫範本已經算好的數字。
+推論（寫進 `inferences`）只做一件事：**旺季可能對應什麼節日或檔期。** 範本要等你填完才畫得出來，所以先看你抄的陣列：數字最大的那幾週落在哪個月，而且**大部分年份的同一個月都有變高**，才寫那個月可能對應的節日或檔期，例如「可能是中秋節送禮」「可能跟雙 11 檔期有關」「可能是開學季」。要用「可能」，不知道就不寫。不要在推論裡重寫範本已經算好的數字。
 
 高點只出現在其中一年（例如最近一年整條線一起變高），那不是旺季，不要寫成推論，改在 `gaps` 寫一句「最近一年整體變高，看起來不是每年都會有的旺季」。找不到每年都會變高的月份，`inferences` 就留空。
+
+**查活動日期（網頁搜尋最多 3 次，打開頁面最多 5 頁）。** 推論裡寫了某個每年都會辦的活動或檔期，就上網查它過去幾年的日期，範本會拿每一年的高峰去對，算出幾年對得上。你只負責抄日期，**對不對得上由範本算，你不要自己判斷，也不要寫進推論。**
+
+- 推論留空就不用查。查的是一年一次、日期每年會變的活動：節日（中秋、端午、農曆年）、展覽（書展、電腦展）、新品開賣（例如 iPhone）。日期每年固定的（雙 11、聖誕節）也可以抄，但對照的意義不大。
+- **抄「大家會動起來的那一天」**：新品抄開賣日，不抄發表會或宣布日；展覽抄開展到閉展；節日抄節日當天。抄錯日子，範本會算成對不上。
+- **先找一頁就列齊歷年日期的整理**，比一年一年搜快很多：用你自己的網頁搜尋功能搜「{活動} 歷年 日期」「{活動} 歷屆」，或直接打開維基百科的條目（不一定要出現在搜尋結果裡）。中文維基沒有日期表就看英文維基，例如 iPhone 歷代開賣日在英文維基的「List of iPhone models」。整理頁缺的年份，再補搜一兩次。
+- 台灣跟全球同一天開賣的新品（例如 iPhone 台灣通常在首波），可以抄全球首波開賣日；分批上市的抄第一批；同一年有好幾款，抄落在旺季那個月的主力款。
+- 搜尋結果的摘要不算讀到，日期要在打開的頁面上看到才抄。
+- 抄資料裡有的年份（通常是最近 5 年）。查不到的年份留 `null`，**不要用推的**。
+- 只抄自己真的讀到的日期。最多 2 個活動。有兩個說法都說得通（例如「過年」跟「書展」），兩個都抄，讓範本比哪個對得比較緊。
+- 每個日期附上你實際讀到它的那一頁網址，也加進 `sources`。打不開的頁面不算，不要列。
+- 品牌詞的高峰常是品牌自己的週年慶，查不到日期就不要抄。
+- 寫進 `season.events.me`（第二個詞寫 `season.events.rival`），格式：`[{"name": "台北國際書展", "dates": {"2024": {"start": "2024-02-20", "end": "2024-02-25", "source": "https://..."}, "2025": null}}]`。只有一天的 `end` 填 `null`。
 
 ## 產出報告
 
@@ -170,7 +183,7 @@ google-chrome --headless --disable-gpu --no-pdf-header-footer --user-data-dir="{
 - `full`：預設 `false`。只有進了完整模式（見下面）才改成 `true`。
 - `date`：查詢日期。
 - `me`、`rival`：`name` 是老闆講的名字；`terms` 是這次查的詞（陣列）。只查一個品牌時 `rival` 改成 `{}`。
-- `season`：`start` 照讀取程式回傳的 `start` 抄（第一週的開始日）。`me`、`rival` 是兩個詞各自的 `values` 陣列，整個照抄，`"<1"` 照抄成字串。兩個詞的 `start` 不一樣時，第二個詞的另外寫進 `rivalStart`。`note` 在原本那句後面補上查了哪些詞，有撞名就照第 2 步的寫法加一句。倍數、高峰、旺季都由範本算，這裡不要寫數字。
+- `season`：`start` 照讀取程式回傳的 `start` 抄（第一週的開始日）。`me`、`rival` 是兩個詞各自的 `values` 陣列，整個照抄，`"<1"` 照抄成字串。兩個詞的 `start` 不一樣時，第二個詞的另外寫進 `rivalStart`。`note` 在原本那句後面補上查了哪些詞，有撞名就照第 2 步的寫法加一句。倍數、高峰、旺季都由範本算，這裡不要寫數字。`events` 是查到的活動日期（格式見上面「查活動日期」），沒查就留空陣列。
 - `inferences`：推論，每條最後用括號寫「根據：哪些來源」。
 - `gaps`：這次沒讀到的、因為時間跳過的，以及公開資料本來就回答不了的（銷量、廣告花費）。**每次都要照實填**，但一般模式下畫面不會顯示這一塊。
 - `sources`：每個實際開過的網址，以及網頁搜尋時引用到的頁面網址。
@@ -238,7 +251,11 @@ B 品牌 ██ 4
     "note": "Google 搜尋趨勢，台灣，過去 5 年，逐週。",
     "start": "YYYY-MM-DD",
     "me": [],
-    "rival": []
+    "rival": [],
+    "events": {
+      "me": [],
+      "rival": []
+    }
   },
   "inferences": [],
   "gaps": [],
@@ -327,7 +344,7 @@ B 品牌 ██ 4
 
 <p class="foot">這份報告只用公開資料。看得到搜尋聲量每年的起落，看不到銷量。</p>
 <p class="foot">這裡看的是市場上的熱度。自己店裡的訂單賺不賺、廣告花得值不值得，Spektralab 可以幫你算：<a href="https://spektralab.io/" target="_blank" rel="noopener">spektralab.io →</a></p>
-<p class="foot">Spektralab 旺季秒查 v1.1（2026-12-08）</p>
+<p class="foot">Spektralab 旺季秒查 v1.2（2026-12-08）</p>
 <p class="foot no-print" id="cs-print-hint" style="display:none">要 PDF：按 ⌘P（Windows 按 Ctrl+P），目的地選「儲存為 PDF」。</p>
 
 <script>
@@ -505,7 +522,56 @@ B 品牌 ██ 4
     });
     el.innerHTML = g + '</svg>';
   }
-  function seasonCard(nm, color, R, idx){
+  // 每年高峰對活動日期：高峰那週（週日到週六）跟活動期間重疊或相距 7 天內算對得上。數字由範本算，AI 只抄活動日期與出處。
+  var EV_WIN = 7;
+  function sUrl(u){ u = String(u || '').trim(); return /^https?:\/\/[^\s"<>]+$/i.test(u) ? u : ''; }
+  function evMatch(R, ev){
+    var out = { name: String(ev && ev.name || ''), rows: [], hits: 0, tot: 0, sum: 0 }, ds = (ev && ev.dates) || {};
+    if (!R.main || !out.name) return out;
+    R.main.rows.forEach(function(r){
+      var pk = r.peak, wkEnd = new Date(pk.getTime() + 6 * 864e5), best = null;
+      Object.keys(ds).forEach(function(y){
+        var e = ds[y]; if (!e || !e.start || !/^\d{4}-\d{2}-\d{2}$/.test(e.start)) return;
+        var a = new Date(e.start + 'T00:00:00Z'), b = (e.end && /^\d{4}-\d{2}-\d{2}$/.test(e.end)) ? new Date(e.end + 'T00:00:00Z') : a;
+        if (Math.abs(a - pk) / 864e5 > 120) return;
+        if (!best || Math.abs(a - pk) < Math.abs(best.a - pk)) best = { a: a, b: b, src: sUrl(e.source) };
+      });
+      if (!best){ out.rows.push({ r: r, e: null }); return; }
+      var gap = (wkEnd >= best.a && pk <= best.b) ? 0 : (wkEnd < best.a ? Math.round((best.a - wkEnd) / 864e5) : -Math.round((pk - best.b) / 864e5));
+      var ok = Math.abs(gap) <= EV_WIN;
+      out.tot++; out.hits += ok ? 1 : 0; out.sum += Math.abs(gap);
+      out.rows.push({ r: r, e: best, gap: gap, ok: ok });
+    });
+    return out;
+  }
+  function evSentence(m){
+    var q = '「' + m.name + '」';
+    if (m.tot < 3) return q + '只查到 ' + m.tot + ' 年的日期，還不夠判斷每年對不對得上。';
+    if (m.hits === m.tot) return m.tot + ' 年裡 ' + m.tot + ' 年，高峰都落在' + q + '前後一週內。';
+    if (m.hits * 2 > m.tot) return m.tot + ' 年裡有 ' + m.hits + ' 年，高峰落在' + q + '前後一週內。';
+    return q + '只有 ' + m.hits + '/' + m.tot + ' 年對得上，時間對不上，可能不是這個原因。';
+  }
+  function evBlock(R, evs){
+    if (R.verdict !== 'season' || !evs || !evs.length) return '';
+    var ms = evs.slice(0, 2).map(function(ev){ return evMatch(R, ev); }).filter(function(m){ return m.tot; });
+    if (!ms.length) return '';
+    ms.sort(function(x, y){ return (y.hits / y.tot - x.hits / x.tot) || (x.sum / x.tot - y.sum / y.tot); });
+    var gapTxt = function(g){ return g === 0 ? '同一週' : (g > 0 ? '早 ' + g + ' 天' : '晚 ' + (-g) + ' 天'); };
+    var md = function(d){ return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
+    var h = '<h3 style="margin:20px 0 8px;font-size:16px">跟每年的活動對照</h3>';
+    ms.forEach(function(m, k){
+      h += '<p style="margin:' + (k ? '20px' : '0') + ' 0 8px">' + esc(evSentence(m)) + '</p>';
+      h += '<table><thead><tr><th>這一年</th><th>高峰那週</th><th>' + esc(m.name) + '</th><th>高峰比活動</th></tr></thead><tbody>' +
+        m.rows.map(function(x){
+          var ed = x.e ? (md(x.e.a) + (x.e.b - x.e.a ? '～' + md(x.e.b) : '')) : '沒查到';
+          if (x.e && x.e.src) ed = '<a href="' + esc(x.e.src) + '" target="_blank" rel="noopener" style="color:#1D4ED8;text-decoration:underline;text-underline-offset:2px">' + ed + ' ↗</a>';
+          return '<tr><td class="k">' + yLabel(x.r) + '</td><td class="v">' + sMd(x.r.peak) + '</td><td>' + ed + '</td><td>' + (x.e ? gapTxt(x.gap) + (x.ok ? '' : '<span class="weak">（對不上）</span>') : '—') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    });
+    h += '<p class="note">活動日期是 AI 上網查的，點日期可以看出處。高峰那週跟活動期間重疊，或相距 7 天內，算對得上。對得上代表時間一致，不代表一定是這個原因。</p>';
+    return h;
+  }
+  function seasonCard(nm, color, R, idx, evs){
     var h = '<section class="card"><h2>' + sw(color) + esc(nm) + '：每一年疊在一起看</h2>';
     if (!R.main) return h + '<p class="note">' + esc(sumText(nm, R)) + '</p></section>';
     h += '<div id="cs-c-season-' + idx + '"></div>';
@@ -517,6 +583,7 @@ B 品牌 ██ 4
           '<td>' + xTimes(r.ratio) + '</td><td>' + (r.rise ? sMd(r.rise) : '沒有明顯上漲') + '</td>' +
           '<td class="hide-sm">' + (r.fall ? sMd(r.fall) : '—') + '</td></tr>';
       }).join('') + '</tbody></table>';
+    h += evBlock(R, evs);
     h += '<p class="note">「這一年」從這個詞一年裡最冷的那一週（' + woyLabel(R.cut) + '）算起，旺季才不會被一月一日切成兩半。平常是那一年各週的中位數；開始漲是高峰之前、連續高於平常 1.5 倍的第一週；淺色底是這幾年通常在漲的那一段。圖上的數字是 Google 搜尋趨勢的相對值，這個詞五年裡最高的一週是 100。</p></section>';
     return h;
   }
@@ -525,7 +592,8 @@ B 品牌 ██ 4
     SR.push({ nm: me, c: C1, R: seasonOf(S.me, S.start, sToday) });
     if (two) SR.push({ nm: rv, c: C2, R: seasonOf(S.rival, S.rivalStart || S.start, sToday) });
     $('cs-season-sum').innerHTML = SR.map(function(s){ return '<p style="margin:0 0 8px">' + esc(sumText(s.nm, s.R)) + '</p>'; }).join('');
-    $('cs-season').innerHTML = SR.map(function(s, i){ return seasonCard(s.nm, s.c, s.R, i); }).join('');
+    var SE = S.events || {};
+    $('cs-season').innerHTML = SR.map(function(s, i){ return seasonCard(s.nm, s.c, s.R, i, i ? SE.rival : SE.me); }).join('');
     SR.forEach(function(s, i){ if (s.R.main) overlayChart($('cs-c-season-' + i), s.R, s.c); });
     $('cs-season-note').textContent = '以下數字都由範本從逐週資料自動算出。' + (S.note || '');
   } else hide('cs-sec-season');

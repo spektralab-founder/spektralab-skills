@@ -25,7 +25,11 @@
     "note": "Google 搜尋趨勢，台灣，過去 5 年，逐週。",
     "start": "YYYY-MM-DD",
     "me": [],
-    "rival": []
+    "rival": [],
+    "events": {
+      "me": [],
+      "rival": []
+    }
   },
   "inferences": [],
   "gaps": [],
@@ -114,7 +118,7 @@
 
 <p class="foot">這份報告只用公開資料。看得到搜尋聲量每年的起落，看不到銷量。</p>
 <p class="foot">這裡看的是市場上的熱度。自己店裡的訂單賺不賺、廣告花得值不值得，Spektralab 可以幫你算：<a href="https://spektralab.io/" target="_blank" rel="noopener">spektralab.io →</a></p>
-<p class="foot">Spektralab 旺季秒查 v1.1（2026-12-08）</p>
+<p class="foot">Spektralab 旺季秒查 v1.2（2026-12-08）</p>
 <p class="foot no-print" id="cs-print-hint" style="display:none">要 PDF：按 ⌘P（Windows 按 Ctrl+P），目的地選「儲存為 PDF」。</p>
 
 <script>
@@ -292,7 +296,56 @@
     });
     el.innerHTML = g + '</svg>';
   }
-  function seasonCard(nm, color, R, idx){
+  // 每年高峰對活動日期：高峰那週（週日到週六）跟活動期間重疊或相距 7 天內算對得上。數字由範本算，AI 只抄活動日期與出處。
+  var EV_WIN = 7;
+  function sUrl(u){ u = String(u || '').trim(); return /^https?:\/\/[^\s"<>]+$/i.test(u) ? u : ''; }
+  function evMatch(R, ev){
+    var out = { name: String(ev && ev.name || ''), rows: [], hits: 0, tot: 0, sum: 0 }, ds = (ev && ev.dates) || {};
+    if (!R.main || !out.name) return out;
+    R.main.rows.forEach(function(r){
+      var pk = r.peak, wkEnd = new Date(pk.getTime() + 6 * 864e5), best = null;
+      Object.keys(ds).forEach(function(y){
+        var e = ds[y]; if (!e || !e.start || !/^\d{4}-\d{2}-\d{2}$/.test(e.start)) return;
+        var a = new Date(e.start + 'T00:00:00Z'), b = (e.end && /^\d{4}-\d{2}-\d{2}$/.test(e.end)) ? new Date(e.end + 'T00:00:00Z') : a;
+        if (Math.abs(a - pk) / 864e5 > 120) return;
+        if (!best || Math.abs(a - pk) < Math.abs(best.a - pk)) best = { a: a, b: b, src: sUrl(e.source) };
+      });
+      if (!best){ out.rows.push({ r: r, e: null }); return; }
+      var gap = (wkEnd >= best.a && pk <= best.b) ? 0 : (wkEnd < best.a ? Math.round((best.a - wkEnd) / 864e5) : -Math.round((pk - best.b) / 864e5));
+      var ok = Math.abs(gap) <= EV_WIN;
+      out.tot++; out.hits += ok ? 1 : 0; out.sum += Math.abs(gap);
+      out.rows.push({ r: r, e: best, gap: gap, ok: ok });
+    });
+    return out;
+  }
+  function evSentence(m){
+    var q = '「' + m.name + '」';
+    if (m.tot < 3) return q + '只查到 ' + m.tot + ' 年的日期，還不夠判斷每年對不對得上。';
+    if (m.hits === m.tot) return m.tot + ' 年裡 ' + m.tot + ' 年，高峰都落在' + q + '前後一週內。';
+    if (m.hits * 2 > m.tot) return m.tot + ' 年裡有 ' + m.hits + ' 年，高峰落在' + q + '前後一週內。';
+    return q + '只有 ' + m.hits + '/' + m.tot + ' 年對得上，時間對不上，可能不是這個原因。';
+  }
+  function evBlock(R, evs){
+    if (R.verdict !== 'season' || !evs || !evs.length) return '';
+    var ms = evs.slice(0, 2).map(function(ev){ return evMatch(R, ev); }).filter(function(m){ return m.tot; });
+    if (!ms.length) return '';
+    ms.sort(function(x, y){ return (y.hits / y.tot - x.hits / x.tot) || (x.sum / x.tot - y.sum / y.tot); });
+    var gapTxt = function(g){ return g === 0 ? '同一週' : (g > 0 ? '早 ' + g + ' 天' : '晚 ' + (-g) + ' 天'); };
+    var md = function(d){ return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
+    var h = '<h3 style="margin:20px 0 8px;font-size:16px">跟每年的活動對照</h3>';
+    ms.forEach(function(m, k){
+      h += '<p style="margin:' + (k ? '20px' : '0') + ' 0 8px">' + esc(evSentence(m)) + '</p>';
+      h += '<table><thead><tr><th>這一年</th><th>高峰那週</th><th>' + esc(m.name) + '</th><th>高峰比活動</th></tr></thead><tbody>' +
+        m.rows.map(function(x){
+          var ed = x.e ? (md(x.e.a) + (x.e.b - x.e.a ? '～' + md(x.e.b) : '')) : '沒查到';
+          if (x.e && x.e.src) ed = '<a href="' + esc(x.e.src) + '" target="_blank" rel="noopener" style="color:#1D4ED8;text-decoration:underline;text-underline-offset:2px">' + ed + ' ↗</a>';
+          return '<tr><td class="k">' + yLabel(x.r) + '</td><td class="v">' + sMd(x.r.peak) + '</td><td>' + ed + '</td><td>' + (x.e ? gapTxt(x.gap) + (x.ok ? '' : '<span class="weak">（對不上）</span>') : '—') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    });
+    h += '<p class="note">活動日期是 AI 上網查的，點日期可以看出處。高峰那週跟活動期間重疊，或相距 7 天內，算對得上。對得上代表時間一致，不代表一定是這個原因。</p>';
+    return h;
+  }
+  function seasonCard(nm, color, R, idx, evs){
     var h = '<section class="card"><h2>' + sw(color) + esc(nm) + '：每一年疊在一起看</h2>';
     if (!R.main) return h + '<p class="note">' + esc(sumText(nm, R)) + '</p></section>';
     h += '<div id="cs-c-season-' + idx + '"></div>';
@@ -304,6 +357,7 @@
           '<td>' + xTimes(r.ratio) + '</td><td>' + (r.rise ? sMd(r.rise) : '沒有明顯上漲') + '</td>' +
           '<td class="hide-sm">' + (r.fall ? sMd(r.fall) : '—') + '</td></tr>';
       }).join('') + '</tbody></table>';
+    h += evBlock(R, evs);
     h += '<p class="note">「這一年」從這個詞一年裡最冷的那一週（' + woyLabel(R.cut) + '）算起，旺季才不會被一月一日切成兩半。平常是那一年各週的中位數；開始漲是高峰之前、連續高於平常 1.5 倍的第一週；淺色底是這幾年通常在漲的那一段。圖上的數字是 Google 搜尋趨勢的相對值，這個詞五年裡最高的一週是 100。</p></section>';
     return h;
   }
@@ -312,7 +366,8 @@
     SR.push({ nm: me, c: C1, R: seasonOf(S.me, S.start, sToday) });
     if (two) SR.push({ nm: rv, c: C2, R: seasonOf(S.rival, S.rivalStart || S.start, sToday) });
     $('cs-season-sum').innerHTML = SR.map(function(s){ return '<p style="margin:0 0 8px">' + esc(sumText(s.nm, s.R)) + '</p>'; }).join('');
-    $('cs-season').innerHTML = SR.map(function(s, i){ return seasonCard(s.nm, s.c, s.R, i); }).join('');
+    var SE = S.events || {};
+    $('cs-season').innerHTML = SR.map(function(s, i){ return seasonCard(s.nm, s.c, s.R, i, i ? SE.rival : SE.me); }).join('');
     SR.forEach(function(s, i){ if (s.R.main) overlayChart($('cs-c-season-' + i), s.R, s.c); });
     $('cs-season-note').textContent = '以下數字都由範本從逐週資料自動算出。' + (S.note || '');
   } else hide('cs-sec-season');
