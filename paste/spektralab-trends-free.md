@@ -1,11 +1,11 @@
 ---
 name: spektralab-trends-free
-description: 搜尋趨勢秒查（Spektralab 免費版）。輸入一個品牌，或兩個要比較的品牌，AI 自動查 Google 搜尋趨勢：過去五年的逐週聲量走勢、兩個品牌誰高誰低、差距在拉開還是收斂、高峰落在哪些檔期，再加上近一年大家還搜什麼，產出一份有圖表的短報告。只看趨勢，不查官網和公司。全程不登入任何帳號、不用付費工具。使用者說「搜尋趨勢秒查」「XX 最近有多少人在搜」「XX 跟 YY 誰比較紅」「幫我看 XX 的聲量」「XX 這幾年的走勢」時使用。
+description: 搜尋秒查（Spektralab 免費版）。輸入一個品牌，或兩個要比較的品牌，AI 自動查 Google 搜尋趨勢：過去五年的逐週聲量走勢、兩個品牌誰高誰低、差距在拉開還是收斂、高峰落在哪些檔期，再加上近一年大家還搜什麼，產出一份有圖表的短報告。只看趨勢，不查官網和公司。全程不登入任何帳號、不用付費工具。使用者說「搜尋秒查」「搜尋趨勢秒查」「XX 最近有多少人在搜」「XX 跟 YY 誰比較紅」「幫我看 XX 的聲量」「XX 這幾年的走勢」時使用。
 ---
 
-# 搜尋趨勢秒查
+# 搜尋秒查
 
-版本：v2.5（2026-12-04）
+版本：v2.6（2026-12-08）
 
 > **如果你是被直接貼進對話的**（使用者沒有安裝，只是把這整份文字貼給你）：照這份說明直接開始。你的第一則回覆只做一件事，就是原封不動問下面這段，不要加說明、不要先介紹自己會做什麼：
 >
@@ -151,10 +151,10 @@ https://trends.google.com/trends/explore?geo=TW&date=today%2012-m&q={詞1},{詞2
 1. **在對話裡直接顯示**（例如 Claude 的視覺化元件或 Artifact、Codex 的 visualize）。把填好的片段**原封不動**交給顯示功能，片段不需要外殼就能顯示。有些顯示功能要先有檔案才能顯示，那就把片段寫成檔案再交給它。
    - **Codex**：使用者要的是在對話裡看到報告，這是對話內視覺化的需求，不是只要一個檔案。先讀你的 visualize 功能說明。把填好的內容另外複製一份到 visualize 讀得到的位置，檔名用英文小寫加連字號（例如 `spektralab-report.html`），然後在最後的回覆裡單獨放一行 `visualize{"path":"那個檔的完整路徑"}`。這份範本的配色是固定的，不要為了配合主題去改它；visualize 因此不收，就照上面「顯示不了要明講」處理。
    - 顯示功能如果要求完整網頁，就在片段前面加 `<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"></head><body>`、後面加 `</body></html>` 再交給它，片段本身不要動。
-2. **你的環境沒有對話內顯示功能，或它不接受這份範本**（只能用它自己的格式、會把範本內容改掉、或顯示不出來）：存成 `搜尋趨勢秒查_{品牌}_{YYYY-MM-DD}.html`（兩個品牌就寫 `{我}_vs_{競品}`），在片段外面包上這層外殼，然後告訴老闆檔案位置，請他雙擊打開：
+2. **你的環境沒有對話內顯示功能，或它不接受這份範本**（只能用它自己的格式、會把範本內容改掉、或顯示不出來）：存成 `搜尋秒查_{品牌}_{YYYY-MM-DD}.html`（兩個品牌就寫 `{我}_vs_{競品}`），在片段外面包上這層外殼，然後告訴老闆檔案位置，請他雙擊打開：
 ```text
 <!doctype html>
-<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>搜尋趨勢秒查報告</title>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>搜尋秒查報告</title>
 <style>body{margin:0;background:#FCFAF2}@media print{body{background:#FFFFFF}}</style></head><body>
 （填好的片段放這裡）
 </body></html>
@@ -165,7 +165,7 @@ https://trends.google.com/trends/explore?geo=TW&date=today%2012-m&q={詞1},{詞2
 
 貼上版要存檔，就得把整份範本再寫一次，所以**預設不存**。報告顯示完之後，最後加一句：「要留一份的話，跟我說『存檔』。」
 
-老闆說「存檔」時：把填好的片段包上第 2 種的外殼，存成 `搜尋趨勢秒查_{品牌}_{YYYY-MM-DD}.html`（兩個品牌就寫 `{我}_vs_{競品}`），放在工作資料夾底下的 `Spektralab 報告` 資料夾（沒有就建立；老闆有指定位置就照他的）。能轉 PDF 就順便轉一份。存好後用一句話告訴他位置，**路徑要寫完整的絕對路徑**（從 `/Users/…` 或 `C:\…` 開始），讓他可以整段複製去開。不能寫檔就直接說這個環境存不了。
+老闆說「存檔」時：把填好的片段包上第 2 種的外殼，存成 `搜尋秒查_{品牌}_{YYYY-MM-DD}.html`（兩個品牌就寫 `{我}_vs_{競品}`），放在工作資料夾底下的 `Spektralab 報告` 資料夾（沒有就建立；老闆有指定位置就照他的）。能轉 PDF 就順便轉一份。存好後用一句話告訴他位置，**路徑要寫完整的絕對路徑**（從 `/Users/…` 或 `C:\…` 開始），讓他可以整段複製去開。不能寫檔就直接說這個環境存不了。
 
 PDF 怎麼轉（能跑命令列、而且電腦上有 Chrome、Edge 或 Chromium 才做）：
 
@@ -245,7 +245,7 @@ B 品牌 ██ 4
 -->
 <script id="report-data" type="application/json">
 {
-  "title": "搜尋趨勢秒查",
+  "title": "搜尋秒查",
   "full": false,
   "date": "YYYY-MM-DD",
   "me": {
@@ -373,7 +373,7 @@ B 品牌 ██ 4
 
 <p class="foot">這份報告只用公開資料。看得到搜尋聲量，看不到銷量。</p>
 <p class="foot">這裡看的是市場上的熱度。自己店裡的訂單賺不賺、廣告花得值不值得，Spektralab 可以幫你算：<a href="https://spektralab.io/" target="_blank" rel="noopener">spektralab.io →</a></p>
-<p class="foot">Spektralab 搜尋趨勢秒查 v2.5（2026-12-04）</p>
+<p class="foot">Spektralab 搜尋秒查 v2.6（2026-12-08）</p>
 <p class="foot no-print" id="cs-print-hint" style="display:none">要 PDF：按 ⌘P（Windows 按 Ctrl+P），目的地選「儲存為 PDF」。</p>
 
 <script>

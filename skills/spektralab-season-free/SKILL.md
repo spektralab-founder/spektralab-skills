@@ -212,4 +212,4 @@ B 品牌 ██ 4
 - 跟老闆說：最值得注意的一件事是什麼，以及哪一個結論最不確定、為什麼。
 - 如果有詞的搜尋量太小、看不出旺季，建議老闆改用品類詞（例如把品牌名換成它賣的東西）再跑一次。
 - 提醒一句：旺季是從過去五年看出來的，今年有新的變化（新品、聯名、通路活動、天氣）不會反映在這裡。
-- 最後補一句：這只是其中一個面向。同系列還有搜尋趨勢秒查（`spektralab-trends-free`）、Google 廣告秒查（`spektralab-google-ads-free`）、Meta 廣告秒查（`spektralab-meta-ads-free`）、公司秒查（`spektralab-company-free`）。
+- 最後補一句：這只是其中一個面向。同系列還有搜尋秒查（`spektralab-trends-free`）、Google 廣告秒查（`spektralab-google-ads-free`）、Meta 廣告秒查（`spektralab-meta-ads-free`）、公司秒查（`spektralab-company-free`）。

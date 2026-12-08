@@ -219,7 +219,7 @@ B 品牌 ██ 4
 
 - 跟老闆說：最值得注意的一件事是什麼，以及哪一個結論最不確定、為什麼。
 - 如果有品牌找不到公司，或公司是用品牌名查到的（不是官網頁尾），特別提出來，並說一句：「知道公司名稱或統編的話告訴我，我補查。」
-- 最後補一句：這只是其中一個面向。同系列還有搜尋趨勢秒查（`spektralab-trends-free`）、Google 廣告秒查（`spektralab-google-ads-free`）、Meta 廣告秒查（`spektralab-meta-ads-free`）、旺季秒查（`spektralab-season-free`）。
+- 最後補一句：這只是其中一個面向。同系列還有搜尋秒查（`spektralab-trends-free`）、Google 廣告秒查（`spektralab-google-ads-free`）、Meta 廣告秒查（`spektralab-meta-ads-free`）、旺季秒查（`spektralab-season-free`）。
 
 ## 附錄：HTML 範本
 

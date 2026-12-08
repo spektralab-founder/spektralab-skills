@@ -270,4 +270,4 @@ B 品牌 ██ 4
 - 跟老闆說：最值得注意的一件事是什麼，以及哪一個結論最不確定、為什麼。
 - 如果選單裡有好幾個同名粉專或冒名粉專，或某一邊只讀到一部分，特別提出來。
 - 建議一個月跑一次，因為廣告檔案庫只看得到當下還在刊登的廣告。
-- 最後補一句：這只是其中一個面向。同系列還有搜尋趨勢秒查（`spektralab-trends-free`）、Google 廣告秒查（`spektralab-google-ads-free`）、公司秒查（`spektralab-company-free`）、旺季秒查（`spektralab-season-free`）。
+- 最後補一句：這只是其中一個面向。同系列還有搜尋秒查（`spektralab-trends-free`）、Google 廣告秒查（`spektralab-google-ads-free`）、公司秒查（`spektralab-company-free`）、旺季秒查（`spektralab-season-free`）。
