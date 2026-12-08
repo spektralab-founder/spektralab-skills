@@ -5,7 +5,7 @@ description: 旺季秒查（Spektralab 免費版）。輸入一個商品或關�
 
 # 旺季秒查
 
-版本：v1（2026-12-08）
+版本：v1.1（2026-12-08）
 
 > **如果你是被直接貼進對話的**（使用者沒有安裝，只是把這整份文字貼給你）：照這份說明直接開始。你的第一則回覆只做一件事，就是原封不動問下面這段，不要加說明、不要先介紹自己會做什麼：
 >
@@ -327,7 +327,7 @@ B 品牌 ██ 4
 
 <p class="foot">這份報告只用公開資料。看得到搜尋聲量每年的起落，看不到銷量。</p>
 <p class="foot">這裡看的是市場上的熱度。自己店裡的訂單賺不賺、廣告花得值不值得，Spektralab 可以幫你算：<a href="https://spektralab.io/" target="_blank" rel="noopener">spektralab.io →</a></p>
-<p class="foot">Spektralab 旺季秒查 v1（2026-12-08）</p>
+<p class="foot">Spektralab 旺季秒查 v1.1（2026-12-08）</p>
 <p class="foot no-print" id="cs-print-hint" style="display:none">要 PDF：按 ⌘P（Windows 按 Ctrl+P），目的地選「儲存為 PDF」。</p>
 
 <script>
@@ -414,9 +414,10 @@ B 品牌 ██ 4
       var rows = [];
       spans.forEach(function(sp){
         var a = sp[0], b = sp[1], a0 = sp[2], c = a0 + ((center - cut) % 52 + 52) % 52;
-        if (b - a < 26 || c - 12 < a || c + 8 >= b) return;
+        if (b - a < 26 || c < a || c >= b) return;
+        if (b - a < 52 && (c - 12 < a || c + 8 >= b)) return;
         var seg = v.slice(a, b), base = sMed(seg), pk = -1, j;
-        for (j = 0; j < seg.length; j++) if (sCirc(sWoy(dates[a + j]), center) <= 8 && (pk < 0 || seg[j] > seg[pk])) pk = j;
+        for (j = 0; j < seg.length; j++) if (Math.abs(a + j - c) <= 8 && (pk < 0 || seg[j] > seg[pk])) pk = j;
         var ratio = base ? seg[pk] / base : null;
         var line = base ? Math.max(SN.rise * base, base + SN.gap * (seg[pk] - base)) : null;
         var r = pk, f = pk;
@@ -438,7 +439,7 @@ B 品牌 ██ 4
         lowBase: sMed(rows.map(function(x){ return x.base; })) < 5 };
     }
     out.cut = cut; out.main = season(main);
-    if (!out.main){ out.verdict = main === cut ? 'flat' : 'tooShort'; return out; }
+    if (!out.main){ out.verdict = main === cut ? 'flat' : 'noYears'; return out; }
     out.verdict = (out.main.medRatio || 0) < SN.weak ? 'weak' : 'season';
     var cands = [];
     for (w = 0; w < 52; w++) if (sCirc(w, main) >= SN.second && prof[w] >= SN.secondMin && prof[w] >= prof[(w + 51) % 52] && prof[w] >= prof[(w + 1) % 52]) cands.push(w);
@@ -461,6 +462,7 @@ B 品牌 ██ 4
     if (R.verdict === 'tooSmall') return q + '超過七成的週是 0 或不到 1，搜尋量太小，看不出旺季。換一個比較多人搜的說法（例如品類詞）再查一次。';
     if (R.verdict === 'tooShort') return q + '有量的資料不到一年半，還看不出每年會不會重複。';
     if (R.verdict === 'flat') return q + '整條線幾乎是平的，看不出旺季。';
+    if (R.verdict === 'noYears') return q + '每一年的資料都切不出完整的一段，還看不出旺季。';
     var M = R.main;
     if (R.verdict === 'weak') t = q + '一年到頭差不多，沒有明顯的旺季：每年最高的那一週，大約只是平常的 ' + xTimes(M.medRatio) + '。';
     else {
