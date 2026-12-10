@@ -5,7 +5,7 @@ description: Meta 廣告秒查（Spektralab 免費版，查 FB 和 IG 的廣告�
 
 # Meta 廣告秒查
 
-版本：v2.2（2026-12-04）
+版本：v2.3（2026-12-10）
 
 > **開場**：使用者叫出這支 skill 時如果還沒講品牌，你的第一則回覆只做一件事，就是原封不動問下面這段，不要加說明：
 >
@@ -88,7 +88,7 @@ https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=T
 [...document.querySelectorAll('[role=option]')].map((e, i) => i + ': ' + e.innerText.replace(/\s+/g, ' ').trim())
 ```
 **選粉專用鍵盤，不要用滑鼠點。** 選單會捲動，下面的選項用座標點不到，點歪了選單還會關掉。清單每一項前面的數字是它的順序（從 0 開始）。要選第 N 項，就在輸入框裡按「往下」鍵 N+1 次，再按 Enter。等 4 秒，網址出現 `view_all_page_id=` 就是選到了。
-- **先挑台灣的。** 名稱或帳號裡有「Taiwan」「台灣」「TW」的官方粉專優先，因為這裡只看台灣刊登的廣告；國外粉專（Thailand、Korea、Hong Kong、UK 這類）追蹤數再多也排後面。沒有標台灣的，才挑名稱對得上品牌、追蹤數最多的那個。記下名稱和追蹤數（例如「4.3 萬人在追蹤」）。
+- **先挑台灣的。** 名稱或帳號裡有「Taiwan」「台灣」「TW」的官方粉專優先，因為這裡只看台灣刊登的廣告；國外粉專（Thailand、Korea、Hong Kong、UK 這類，或選單裡標了台灣以外國家名的）追蹤數再多也排後面。沒有標台灣的，才挑名稱對得上品牌、追蹤數最多的那個。記下名稱和追蹤數（例如「4.3 萬人在追蹤」）。
 - **選了之後頁面是 0 筆結果**（頁面寫「沒有符合你搜尋條件的廣告」；追蹤數多的粉專不一定是在投廣告的那個）：回到選單，照上面的順序改選下一個（先台灣、再追蹤數，追蹤數是個位數的不選），最多換一次。
   - 換了之後有廣告：`note` 寫「原本挑的粉專沒有刊登中的廣告，改用另一個同名粉專」。
   - **換了還是 0 筆**：`page` 填台灣的那個粉專（沒有就填第一個選的），`cards` 填 `0`，`brandCards`、`video`、`collab`、`creators` 填 `0`，`links` 填 `{}`，`dates` 填 `[]`，`note` 寫「官方粉專在台灣沒有刊登中的廣告」。**第 4 到 7 步跳過**，直接做下面的「找不到粉專或是 0 筆時」。
@@ -103,7 +103,7 @@ https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=T
 ```
 `relevancy_monthly_grouped` 就是畫面上的「由新到舊」。不要改用網址裡的日期條件，那是「曝光日期」，不是上線日期。
 
-**5. 讀出所有刊登中的廣告。** 等 5 秒讓頁面載完。你的瀏覽器工具能在頁面上執行 JavaScript 的話，執行下面這段。先把開頭 `BRAND` 那一行的 `{品牌詞}` 換成這個品牌的寫法，放這三種：老闆講的名字、你在搜尋框輸入過的詞、主粉專名稱裡的品牌字，例如 `['品牌中文名', 'brandname']`。**除了這一行，一個字都不要改**，包括判斷連結、網紅、影片的規則；你覺得規則不對，照樣用它的結果，把想法寫進 `note`。這樣不同環境、不同月份跑出來的數字才能比。它會自己按「查看更多」載入卡片，每次最多跑 25 秒（瀏覽器工具單次執行有時間上限，跑太久會被中斷），然後回傳一段 JSON：
+**5. 讀出所有刊登中的廣告。** 查兩個品牌時，一個粉專讀完再讀下一個，**不要把兩個粉專寫進同一段程式一起跑**，會超過時間上限被切掉。等 5 秒讓頁面載完。你的瀏覽器工具能在頁面上執行 JavaScript 的話，執行下面這段。先把開頭 `BRAND` 那一行的 `{品牌詞}` 換成這個品牌的寫法，放這三種：老闆講的名字、你在搜尋框輸入過的詞、主粉專名稱裡的品牌字，例如 `['品牌中文名', 'brandname']`。**除了這一行，一個字都不要改**，包括判斷連結、網紅、影片的規則；你覺得規則不對，照樣用它的結果，把想法寫進 `note`。這樣不同環境、不同月份跑出來的數字才能比。它會自己按「查看更多」載入卡片，每次最多跑 25 秒（瀏覽器工具單次執行有時間上限，跑太久會被中斷），然後回傳一段 JSON：
 
 ```js
 (async () => {
@@ -123,13 +123,13 @@ https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=T
   }
   if (!stop) stop = 'time';
   const txt = document.body.innerText;
-  const plat = d => !d ? '沒放連結' : /momoshop/.test(d) ? 'momo' : /shopee/.test(d) ? '蝦皮' : /pchome/.test(d) ? 'PChome' : /(^|\.)(fb\.com|facebook\.com|instagram\.com|m\.me)$/.test(d) ? 'FB／IG 站內' : /(line\.me|lin\.ee)$/.test(d) ? 'LINE' : /^(reurl\.cc|pse\.is|lihi\.cc|lihi1\.com|lihi2\.com|bit\.ly|ppt\.cc|myppt\.cc|tinyurl\.com|reurl\.tw)$/.test(d) ? '公用短網址' : d;
+  const plat = d => !d ? '沒放連結' : /momoshop/.test(d) ? 'momo' : /shopee/.test(d) ? '蝦皮' : /pchome/.test(d) ? 'PChome' : /(^|\.)(fb\.com|facebook\.com|instagram\.com|m\.me)$/.test(d) ? 'FB／IG 站內' : /(line\.me|lin\.ee)$/.test(d) ? 'LINE' : /^(reurl\.cc|pse\.is|lihi\d*\.(cc|com|me)|utm\.to|bit\.ly|ppt\.cc|myppt\.cc|tinyurl\.com|reurl\.tw)$/.test(d) ? '公用短網址' : d;
   const cards = txt.split(/檔案庫編號：/).slice(1).map(blk => {
     const L = blk.split('\n').map(s => s.trim()).filter(s => s && s !== '​');
     const d = blk.match(/(\d{4})年(\d+)月(\d+)日起?開始刊登/);
     const i = L.indexOf('贊助');
     const raw = L.find(s => /^(HTTPS?:\/\/)?[A-Z0-9-]+(\.[A-Z0-9-]+)+(\/\S*)?$/.test(s)) || '';
-    const inCopy = (blk.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|net|org|tw|me|io|cc|is|ly|co|ee|shop|store|app|page|link|gl|jp|hk)(?:\.[a-z]{2})?(?=[\/\s?#]|$)/i) || [''])[0];
+    const inCopy = (blk.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|net|org|tw|me|io|cc|is|ly|co|ee|shop|store|app|page|link|gl|jp|hk|to)(?:\.[a-z]{2})?(?=[\/\s?#]|$)/i) || [''])[0];
     const dom = (raw || inCopy).replace(/^https?:\/\//i, '').replace(/^www\./i, '').split('/')[0].toLowerCase();
     return { date: d ? d[1] + '-' + d[2].padStart(2, '0') + '-' + d[3].padStart(2, '0') : null, adv: i > 0 ? L[i - 1] : '', video: /\d+:\d\d \/ \d+:\d\d/.test(blk), link: plat(dom), hook: i >= 0 ? (L[i + 1] || '').slice(0, 40) : '', own: BRAND.some(w => w && blk.toLowerCase().includes(w.toLowerCase())), promo: L.slice(i + 1).filter(s => s.length < 60 && /折|送|優惠|聯名|免運|現省|買一|加購|限定/.test(s)).slice(0, 2) };
   });
@@ -163,7 +163,7 @@ https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=T
 
 **不能執行 JavaScript 的話**：用讀頁面文字的方式，從上往下讀卡片，每張記上線日期、廣告主、有沒有影片時間（例如「0:00 / 0:58」）、連結網域（卡片下方大寫的那行，例如 `EXAMPLE.COM`）。最多讀 60 張，`partial` 設成 `true`，自己數出上面那幾個數字。不要估。
 
-**6. 整理連結去向。** 把 `links` 裡屬於這個品牌自己的網域和短網址（例如 `brand.com`、`s.brand.com`、`lihi.brand.com`）合併成一項，名稱寫「自家網站」。momo、蝦皮、PChome、FB／IG 站內、LINE、公用短網址、沒放連結照原樣保留。公用短網址（reurl.cc、pse.is、bit.ly 這類任何人都能用的）看不出最後導到哪，不用點開去追。其他網域原樣保留，你看得出是什麼就在 `note` 說明。
+**6. 整理連結去向。** 把 `links` 裡屬於這個品牌自己的網域和短網址（例如 `brand.com`、`s.brand.com`、`lihi.brand.com`）合併成一項，名稱寫「自家網站」。momo、蝦皮、PChome、FB／IG 站內、LINE、公用短網址、沒放連結照原樣保留。公用短網址（reurl.cc、pse.is、lihi、utm.to、bit.ly 這類任何人都能用的）看不出最後導到哪，不用點開去追。其他網域原樣保留，你看得出是什麼就在 `note` 說明。
 
 **7. 歸納主打。** 從 `hooks` 和 `promos`，歸納 3 到 5 條「近期主打」，每條一句短話，例如「睡眠降噪耳塞，官網獨家，現折 300 送眼罩」「雙 11 電競耳機下殺，導 momo」。有折扣、贈品、聯名、檔期名稱就寫出來。只寫卡片上看得到的。
 
@@ -176,6 +176,11 @@ https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=T
 (() => { const t = {}; document.body.innerText.split(/檔案庫編號：/).slice(1).forEach(b => { const L = b.split('\n').map(s => s.trim()).filter(Boolean); const i = L.indexOf('贊助'); const a = i > 0 ? L[i - 1] : ''; if (a) t[a] = (t[a] || 0) + 1; }); return JSON.stringify(Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 8)); })()
 ```
 把通路、代理商、同集團的粉專（購物平台、百貨、代理商的集團粉專、同一個集團的其他品牌）寫進 `helpers`，例如 `"某購物網（12 張）、某代理商（5 張）"`。名字只是剛好包含品牌字、明顯無關的不要寫。這些張數**不要**加進圖表和對照表，只是告訴老闆「這個品牌的廣告是別人在打」。沒有就留空字串。
+
+**寫結論和觀察之前，先對照這三條：**
+- **廣告超過 10 張、沒有標 `partial`，而且八成以上是近 4 週（28 天內）上線的**：結論（`verdict`）要同時寫出兩種可能，一種是最近才開始大量投，一種是把舊廣告整批換掉。不要只寫「集中衝一波」「最近才開始投放」。
+- **公用短網址超過卡片的三成**：不要寫「主要導去哪」「沒有導電商平台」這種結論，改寫「多數連結是短網址，看不出最後導去哪」。只能說「有看到」什麼，不能說「沒有」。
+- **看到的只是留到今天的廣告。** 有一年前的舊廣告還在跑，只能寫「有些廣告跑了一年以上」，不要寫成「一直有在投」「一路累積」「常態投放」。
 
 限制：台灣看不到已經下架的廣告，所以越早以前上線的柱子會越矮，這是正常的，不代表那時候投得少。也看不到花費，張數多不代表花得多。
 

@@ -162,7 +162,7 @@
 
 <p class="foot">這份報告只用公開資料。看得到FB、IG 刊登中的廣告，看不到銷量，也看不到廣告花費和已下架的廣告。</p>
 <p class="foot">這裡看的是市場上的熱度。自己店裡的訂單賺不賺、廣告花得值不值得，Spektralab 可以幫你算：<a href="https://spektralab.io/" target="_blank" rel="noopener">spektralab.io →</a></p>
-<p class="foot">Spektralab Meta 廣告秒查 v2.2（2026-12-04）</p>
+<p class="foot">Spektralab Meta 廣告秒查 v2.3（2026-12-10）</p>
 <p class="foot no-print" id="cs-print-hint" style="display:none">要 PDF：按 ⌘P（Windows 按 Ctrl+P），目的地選「儲存為 PDF」。</p>
 
 <script>
@@ -256,6 +256,15 @@
     var WA = weekly(MA.me), WB = two ? weekly(MA.rival) : null;
     weekChart($('cs-c-meta2'), WA, WB);
     var olderTxt = '半年前更早上線、到現在還在刊登的：' + me + ' ' + WA.older + ' 張' + (two ? '，' + rv + ' ' + WB.older + ' 張' : '') + '。';
+    var fresh = [];
+    [[MA.me, WA, me], [MA.rival, WB, rv]].forEach(function(s){
+      if (s[1] && s[1].n > 10 && !s[0].partial && s[1].rec >= s[1].n * 0.8) fresh.push(s[2] + '刊登中的 ' + s[1].n + ' 張廣告，' + (s[1].rec === s[1].n ? '全部' : '有 ' + s[1].rec + ' 張') + '是近 4 週上線的');
+    });
+    if (fresh.length){
+      var fp = document.createElement('p'); fp.style.cssText = 'margin:12px 0 0;font-size:15px;font-weight:600;color:' + INK;
+      fp.textContent = fresh.join('；') + '。可能是最近才開始大量投，也可能是把舊廣告整批換掉，從這裡分不出來。';
+      $('cs-meta2-note').parentNode.insertBefore(fp, $('cs-meta2-note'));
+    }
     $('cs-meta2-note').textContent = '每根柱子是一週，高度是那一週上線、到今天還在刊登的廣告張數。已經下架的廣告看不到，所以越早的柱子本來就越矮。' + olderTxt + (MA.note ? ' ' + MA.note : '');
 
     function grp(s){ return num(s.brandCards) && num(s.cards) && s.cards >= 5 && s.brandCards < s.cards * 0.8; }
@@ -267,7 +276,7 @@
       ['提到這個品牌的', function(s){ return (num(s.brandCards) && num(s.cards)) ? s.brandCards + ' 張' + (grp(s) ? '（其餘是同一個粉專幫別的品牌打的）' : '') : '沒讀到'; }],
       ['網紅合作廣告', function(s){ if (s.cards === 0) return '—'; if (!num(s.collab)) return '沒讀到'; return s.collab ? s.collab + ' 張，' + (s.creators || 0) + ' 位創作者' : '0'; }],
       ['影片', function(s){ if (s.cards === 0) return '—'; if (!num(s.video) || !s.cards) return '沒讀到'; return s.video + ' 張（' + Math.round(s.video / s.cards * 100) + '%）'; }],
-      ['連結導去哪', function(s){ if (s.cards === 0) return '—'; var l = s.links || {}, k = Object.keys(l).sort(function(a, b){ return l[b] - l[a]; }); return k.length ? k.map(function(x){ return x + ' ' + l[x]; }).join('、') : '沒讀到'; }]
+      ['連結導去哪', function(s){ if (s.cards === 0) return '—'; var l = s.links || {}, k = Object.keys(l).sort(function(a, b){ return l[b] - l[a]; }); var sh = l['公用短網址'] || 0; return k.length ? k.map(function(x){ return x + ' ' + l[x]; }).join('、') + (num(s.cards) && sh > s.cards * 0.3 ? '（短網址佔 ' + Math.round(sh / s.cards * 100) + '%，看不出最後導去哪）' : '') : '沒讀到'; }]
     ];
     $('cs-metastats-head').innerHTML = '<tr><th>項目</th><th>' + sw(C1) + esc(me) + '</th>' + (two ? '<th>' + sw(C2) + esc(rv) + '</th>' : '') + '</tr>';
     if (!showOwn) rowsM = rowsM.filter(function(r){ return r[0] !== '提到這個品牌的'; });
